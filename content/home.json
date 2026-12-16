@@ -1,0 +1,85 @@
+{
+  "title": "AI Music Extender: Free Music Extension Online",
+  "description": "Use AI Music Extender to fit a track to your target duration. Preview two edits without signing up and export your chosen full track for free.",
+  "h1": "AI Music Extender",
+  "heroText": "Extend a track to fit your cut for free. Start with an audio upload from your device and listen to two versions before choosing one. No account needed.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "workflow",
+      "title": "Choose what changes",
+      "body": "Set where the edit begins and the target total duration. Choose a mode based on what you want to hear when the music reaches that point.",
+      "steps": [
+        {
+          "title": "Original Track Extension",
+          "body": "Insert material from the source as an intro, a break or an outro. The original melody and vocals stay in the track, including anything already timed to picture before the insertion."
+        },
+        {
+          "title": "AI Continuation",
+          "body": "Choose a continuation point to replace everything after it with a new section of instrumental music. The new passage takes cues from the source's rhythm and harmony; it does not continue singing."
+        }
+      ]
+    },
+    {
+      "id": "audio-example",
+      "title": "Fit a 30-second cut",
+      "body": "Say your video soundtrack ends at 24 seconds but your closing shot holds for six more. Set 30 seconds as the total, not six.",
+      "steps": [
+        {
+          "title": "Keep the last cue",
+          "body": "If a drum hit at 23 seconds lands on a cut, place the change after that hit. If the track fades out and you want fresh music under the last shot, start the change before the fade instead."
+        },
+        {
+          "title": "Listen across the join",
+          "body": "Start playback a few beats before the edit. Listen for a clipped note or a sudden change in loudness, then check whether the final phrase leaves room for any voice-over."
+        },
+        {
+          "title": "Bring it back to picture",
+          "body": "Take the full track back to your editor as a WAV download and align its start with the original clip. Check it against the last frame before exporting the video."
+        }
+      ]
+    },
+    {
+      "id": "formats-and-limits",
+      "title": "Files and retained audio",
+      "body": "Start with a local MP3 or WAV. Processing stays in your browser; see the [Privacy Policy](/privacy/) for what happens outside the editor.",
+      "items": [
+        {
+          "title": "Retained samples",
+          "body": "The export keeps the retained samples from the decoded source unchanged. [Browser audio decoding documentation](https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/decodeAudioData) explains why decoded samples may use a different sample rate from the input file."
+        },
+        {
+          "title": "Preview and export",
+          "body": "Your browser can prepare an audio edit separately from playing it, as described in the [browser audio rendering documentation](https://developer.mozilla.org/en-US/docs/Web/API/OfflineAudioContext)."
+        }
+      ]
+    },
+    {
+      "id": "extend",
+      "title": "Extend your track",
+      "body": "[Extend my track](/#tool)"
+    }
+  ],
+  "faq": [
+    {
+      "question": "Where can I start an insertion if the music is already under dialogue?",
+      "answer": "Try a gap between spoken lines. An insertion shifts later cues, so recheck any beat that was timed to a cut after that point."
+    },
+    {
+      "question": "How much new music can I add for free?",
+      "answer": "AI Continuation can write up to 15 seconds of new instrumental music per edit."
+    },
+    {
+      "question": "What if neither take fits the cut?",
+      "answer": "Try starting at a phrase boundary rather than halfway through a note. If you still need more takes, see the [editing plans](/pricing/)."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "AI Music Extender",
+    "url": "https://site.example/",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Web"
+  }
+}

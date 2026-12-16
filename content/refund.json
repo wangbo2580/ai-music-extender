@@ -1,0 +1,60 @@
+{
+  "title": "Refund Policy | AI Music Extender",
+  "description": "Find out when to request a refund for a paid music edit or credit pack and what to include in your request.",
+  "h1": "Refund Policy",
+  "heroText": "This policy covers paid orders from AI Music Extender, an independent site run by its owner. If we cannot deliver what you paid for, we will refund the undelivered purchase.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "paid-orders",
+      "title": "Paid orders",
+      "body": "Both offers are one-time purchases and do not renew. See [Pricing](/pricing/) for the purchase options.",
+      "items": [
+        {
+          "title": "Single-Track Advanced Edit",
+          "body": "$7.99 once for 1 track and 3 uses, with 2 variants per edit and up to 15 seconds of continuation."
+        },
+        {
+          "title": "AI Continuation Credits",
+          "body": "$9.99 once for 10 uses, with 2 variants per edit and up to 30 seconds of continuation."
+        }
+      ]
+    },
+    {
+      "id": "before-you-pay",
+      "title": "Listen before you pay",
+      "body": "In the [free music extender](/), start with an MP3 or WAV, choose where the edit starts and set the extension length. No registration is needed to listen to the seam preview.",
+      "items": [
+        {
+          "title": "Original Track Extension",
+          "body": "Listen for how the inserted passage joins the original audio on either side of the edit."
+        },
+        {
+          "title": "AI Continuation",
+          "body": "Check where the music continuation begins: the new instrumental music replaces the ending after the chosen point rather than extending the original vocal performance."
+        }
+      ]
+    },
+    {
+      "id": "request-a-refund",
+      "title": "Request a refund",
+      "body": "Use the [Contact Support form](/contact/) if an edit was not delivered, a credit purchase did not arrive, or a charge looks incorrect. This policy does not limit your statutory rights.",
+      "steps": [
+        {
+          "title": "Identify the purchase",
+          "body": "Include the order reference, purchase date and payment email from your receipt. Do not send your full card number or security code."
+        },
+        {
+          "title": "Explain what happened",
+          "body": "For a missing edit, describe what was due and what you received. For a billing error or duplicate charge, include the amounts shown on the receipts."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Refund Policy | AI Music Extender",
+    "url": "https://site.example/refund/"
+  }
+}

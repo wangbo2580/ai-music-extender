@@ -1,0 +1,133 @@
+{
+  "title": "AI Music Extender Pricing",
+  "description": "Compare basic editing, a single-track advanced edit, and continuation credits for additional instrumental takes.",
+  "h1": "AI Music Extender Pricing",
+  "heroText": "Start with basic editing, then choose an option for finishing one track or trying more instrumental takes.",
+  "ctas": [
+    {
+      "label": "Try basic editing",
+      "href": "/",
+      "primary": false
+    },
+    {
+      "label": "Buy advanced edit",
+      "href": "/pricing/",
+      "primary": false,
+      "action": "checkout",
+      "product": "single"
+    },
+    {
+      "label": "Buy continuation credits",
+      "href": "/pricing/",
+      "primary": false,
+      "action": "checkout",
+      "product": "credits"
+    }
+  ],
+  "sections": [
+    {
+      "id": "plans",
+      "title": "Editing plans",
+      "body": "Hosted checkout for paid edits.",
+      "items": [
+        {
+          "title": "Free",
+          "body": "$0. Preview your edit without signing in and download a full WAV without a watermark."
+        },
+        {
+          "title": "Single-Track Advanced Edit",
+          "body": "$7.99 once. Check the join more closely before exporting the edit for your project."
+        },
+        {
+          "title": "AI Continuation Credits",
+          "body": "$9.99 once. Try a different instrumental passage when the first one does not fit the cut."
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "Compare editing options",
+      "body": "Choose by what you still need after listening to the basic result.",
+      "table": {
+        "caption": "Editing options by plan",
+        "columns": [
+          "What you need",
+          "Free",
+          "Single-Track Advanced Edit",
+          "AI Continuation Credits"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Zoomed waveform and looped playback at the join",
+              "Not included",
+              "Included",
+              "Not included"
+            ]
+          },
+          {
+            "cells": [
+              "Tracks per purchase",
+              "No purchase needed",
+              "1",
+              "Across tracks"
+            ]
+          },
+          {
+            "cells": [
+              "Uses per purchase",
+              "No purchase needed",
+              "3",
+              "10"
+            ]
+          },
+          {
+            "cells": [
+              "Variants per edit",
+              "2",
+              "2",
+              "2"
+            ]
+          },
+          {
+            "cells": [
+              "New instrumental music per edit",
+              "Up to 15 seconds",
+              "Up to 15 seconds",
+              "Up to 30 seconds"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "faq",
+      "title": "Billing questions",
+      "body": "Check the delivery details before paying."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Will I be charged again?",
+      "answer": "No. There is no automatic renewal and nothing to cancel."
+    },
+    {
+      "question": "Do I need to sign in to buy?",
+      "answer": "Yes. Sign in so your purchase can be linked to your account. The hosted checkout shows any applicable tax before payment."
+    },
+    {
+      "question": "Do continuation credits expire?",
+      "answer": "No. Unused continuation credits do not expire."
+    },
+    {
+      "question": "What if my paid edit is not delivered?",
+      "answer": "If we cannot deliver what was shown at checkout, we refund the original payment method and remove the unused entitlement. See the [Refund Policy](/refund/) for how to request a refund."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "AI Music Extender Pricing",
+    "url": "https://site.example/pricing/"
+  }
+}

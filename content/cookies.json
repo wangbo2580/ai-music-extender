@@ -1,0 +1,25 @@
+{
+  "title": "AI Music Extender Cookie Policy",
+  "description": "Learn which cookies sign-in and checkout need and how to clear them in your browser.",
+  "h1": "Cookie Policy",
+  "heroText": "AI Music Extender uses only cookies needed for sign-in and checkout.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "categories",
+      "title": "Cookies needed for purchases",
+      "body": "Sign-in cookies keep your account session working and checkout cookies support payment. There are no advertising or tracking cookies, so there is no optional cookie consent to give."
+    },
+    {
+      "id": "clear",
+      "title": "Clear or block cookies",
+      "body": "Clear this site's cookies in your browser settings to remove them. Blocking necessary cookies may stop sign-in or checkout from working. See the [Privacy Policy](/privacy/) for how account and payment details are handled."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "AI Music Extender Cookie Policy",
+    "url": "https://site.example/cookies/"
+  }
+}

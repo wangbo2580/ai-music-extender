@@ -1,0 +1,35 @@
+{
+  "title": "AI Music Extender Terms of Service",
+  "description": "Read the terms for editing audio and making purchases on AI Music Extender.",
+  "h1": "Terms of Service",
+  "heroText": "AI Music Extender is an independent site run by its owner. It is not affiliated with or endorsed by the brands it names.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "acceptable-use",
+      "title": "Audio you may edit",
+      "body": "Use audio you own or have permission to edit, and check that your permission covers how you plan to share the result. Do not use the service unlawfully, interfere with its operation or bypass paid access."
+    },
+    {
+      "id": "purchases",
+      "title": "Purchase terms",
+      "body": "The hosted checkout shows any applicable tax and the delivery terms before payment. See the [Refund Policy](/refund/) if a paid edit is not delivered as stated."
+    },
+    {
+      "id": "liability",
+      "title": "Results and liability",
+      "body": "We do not guarantee that an edit will suit your project or that the service will always be available. To the extent permitted by law, the site is not liable for indirect losses from using the editor; mandatory consumer rights still apply."
+    },
+    {
+      "id": "termination",
+      "title": "Suspension and termination",
+      "body": "Access may be suspended or ended for misuse or a material breach of these terms. Use [Contact Support](/contact/) if you believe access was restricted in error."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "AI Music Extender Terms of Service",
+    "url": "https://site.example/terms/"
+  }
+}

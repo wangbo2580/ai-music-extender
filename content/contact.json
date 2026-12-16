@@ -1,0 +1,30 @@
+{
+  "title": "AI Music Extender Contact Support",
+  "description": "Use the support form to report an audio edit issue, suggest an improvement or ask about a purchase or your data.",
+  "h1": "Contact Support",
+  "heroText": "Use the form to write to AI Music Extender. Include an email address where the owner can reply.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "editor",
+      "title": "Editing help",
+      "body": "For an edit that went wrong, include your browser and device, file format, edit mode, where the edit began, the duration you wanted and what happened. For a feature request, describe the edit you could not finish."
+    },
+    {
+      "id": "orders-and-data",
+      "title": "Orders and privacy",
+      "body": "For a payment question, include your order reference; for a privacy request, say what you want to access, correct or delete and include the email connected with the request. Never send card details or audio files."
+    },
+    {
+      "id": "limits",
+      "title": "Other services",
+      "body": "We cannot resolve licensing disputes or troubleshoot another editor's account. For an order you placed here, see the [Refund Policy](/refund/)."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "AI Music Extender Contact Support",
+    "url": "https://site.example/contact/"
+  }
+}

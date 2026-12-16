@@ -1,0 +1,860 @@
+{
+  "title": "AI Music Extender",
+  "description": "Extend an existing track to your target duration. Keep the original or compose a new instrumental section, preview the seam, and export WAV.",
+  "brandName": "AI Music Extender",
+  "domain": "ai-music-extender.shipsite-preview.dev",
+  "language": "en",
+  "locales": [],
+  "routes": [
+  {
+    "path": "/",
+    "contentKey": "home",
+    "title": "AI Music Extender: Free Music Extension Online",
+    "description": "Use AI Music Extender to fit a track to your target duration. Preview two edits without signing up and export your chosen full track for free.",
+    "index": true,
+    "canonical": "/",
+    "navLabel": "AI Music Extender",
+    "role": "home",
+    "routeArchetype": "home_tool",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/",
+    "coverageMode": "direct_screen",
+    "representativeScreenId": null,
+    "designIrHash": "9f0a98b4fc91582576bdbdbf61848cc58ca3236811dab244d5f6b817085a4d0e",
+    "requiredStates": [
+      "empty",
+      "selected_or_uploaded",
+      "processing",
+      "success",
+      "validation_error",
+      "runtime_error",
+      "reset"
+    ],
+    "requiredActions": [
+      "select_or_upload",
+      "preview_source",
+      "start_or_confirm_processing",
+      "preview_result",
+      "download",
+      "replace_or_reset"
+    ],
+    "copyContractRef": "copy:311af50bd093c38f5cce534670f554de8a3340090e717390ccc83986ce514079",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-16"
+  },
+  {
+    "path": "/pricing/",
+    "contentKey": "pricing",
+    "title": "AI Music Extender Pricing",
+    "description": "Compare basic editing, a single-track advanced edit, and continuation credits for additional instrumental takes.",
+    "index": true,
+    "canonical": "/pricing/",
+    "navLabel": "Pricing",
+    "role": "pricing",
+    "routeArchetype": "pricing",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/pricing/",
+    "coverageMode": "direct_screen",
+    "representativeScreenId": null,
+    "designIrHash": "3fb4e0878ea864a8f42f1dacaa8609b7fb430af30e429fa6623165e0f083a507",
+    "requiredStates": [
+      "plans_ready",
+      "checkout_unavailable_or_removed"
+    ],
+    "requiredActions": [
+      "inspect_plan_limits",
+      "select_plan_or_contact"
+    ],
+    "copyContractRef": "copy:15a5d92fa631b6a6d24ad194a0ecdab3069d226e66d9c7e68f659b2d9688bf82",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-16"
+  },
+  {
+    "path": "/privacy/",
+    "contentKey": "privacy",
+    "title": "AI Music Extender Privacy Policy",
+    "description": "See what stays on your device and what is processed when you sign in, pay or contact support.",
+    "index": false,
+    "canonical": "/privacy/",
+    "navLabel": "Privacy Policy",
+    "role": "legal",
+    "routeArchetype": "legal",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/privacy/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "a53823696c595a8467238d279a259ab9d0e742fd69a820a66e4a22ba9dc9eee1",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:d375377bb19e1041e93657c1d090559ab1d0044767f2d04c9fc2009ad472e7e2",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-16"
+  },
+  {
+    "path": "/contact/",
+    "contentKey": "contact",
+    "title": "AI Music Extender Contact Support",
+    "description": "Use the support form to report an audio edit issue, suggest an improvement or ask about a purchase or your data.",
+    "index": false,
+    "canonical": "/contact/",
+    "navLabel": "Contact Support",
+    "role": "contact",
+    "routeArchetype": "article_guide",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/contact/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "c40b3907bc3c99cc6ae13b46bef6d604292555a5ef8eb393746cb8683b738248",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_context",
+      "follow_contextual_cta"
+    ],
+    "copyContractRef": "copy:40d2c24edb3d3c526a97f8d33b0b35305d9f8307fe41339bb2eeda50a55417e4",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-16"
+  },
+  {
+    "path": "/terms/",
+    "contentKey": "terms",
+    "title": "AI Music Extender Terms of Service",
+    "description": "Read the terms for editing audio and making purchases on AI Music Extender.",
+    "index": false,
+    "canonical": "/https://site.example/terms/",
+    "navLabel": "AI Music Extender Terms of Service",
+    "routeArchetype": "legal",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/terms/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "626775defb9cadf71973ba7cf30125a0ea9df5c56455493582e0cffd463a3f1e",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:0b48f74a4c436ad74b6a3be695c6f9c766cb0c2ff586b8bd033337b92ca786e6",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-16"
+  },
+  {
+    "path": "/cookies/",
+    "contentKey": "cookies",
+    "title": "AI Music Extender Cookie Policy",
+    "description": "Learn which cookies sign-in and checkout need and how to clear them in your browser.",
+    "index": false,
+    "canonical": "/https://site.example/cookies/",
+    "navLabel": "AI Music Extender Cookie Policy",
+    "routeArchetype": "legal",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/cookies/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "91dd88500d640160ab3211fc5d5e790eab25bbbc4259a34d8cf1c178681a1c56",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:043e843f29faa0082f9e10182128bf3ad705023f6c696c54f8876549e0423cff",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-16"
+  },
+  {
+    "path": "/refund/",
+    "contentKey": "refund",
+    "title": "Refund Policy | AI Music Extender",
+    "description": "Find out when to request a refund for a paid music edit or credit pack and what to include in your request.",
+    "index": false,
+    "canonical": "/https://site.example/refund/",
+    "navLabel": "Refund Policy | AI Music Extender",
+    "routeArchetype": "legal",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/refund/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "715f468b56399722c623201c58b67880c065ec34db751736cdcd1877dd99e095",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:e38f45b1dd78cd85c7c0a352ddeb0a41e6e8bbe663179156ff0efafa71d4827d",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-16"
+  }
+],
+  "nav": [
+  {
+    "label": "Pricing",
+    "href": "/pricing/"
+  }
+],
+  "navGroups": [],
+  "navMore": [],
+  "design": {
+  "background": "#ffacc3",
+  "surface": "#ffffff",
+  "text": "#301524",
+  "accent": "#a00040",
+  "font": "DM Sans, sans-serif"
+},
+  "visual": {
+  "navigationModel": "",
+  "radiusFamily": "",
+  "buttonGeometry": "",
+  "surfaceTreatment": "",
+  "backgroundTexture": "",
+  "iconLanguage": "",
+  "sectionSequence": [],
+  "density": "comfortable",
+  "motion": "responsive",
+  "motionMotifs": [],
+  "typeScale": 1.28,
+  "headingWeight": 800,
+  "headingCase": "none",
+  "contentMeasure": 80,
+  "maxWidth": 1200,
+  "colors": {
+    "background": "#ffacc3",
+    "surface": "#ffffff",
+    "text": "#301524",
+    "accent": "#a00040",
+    "secondary": "#805464",
+    "gradient": {
+      "angle": 195,
+      "from": "#f497b3",
+      "to": "#e3789c"
+    },
+    "font": "DM Sans, sans-serif",
+    "headingFont": "Manrope, sans-serif"
+  },
+  "variantDefaults": {},
+  "aestheticDirection": "",
+  "customDialect": {
+    "space": {
+      "related": 0.9,
+      "group": 1,
+      "section": 1
+    },
+    "textureOpacity": 0,
+    "motion": {
+      "duration": 0.9,
+      "distance": 1,
+      "ease": "ease-out"
+    }
+  },
+  "firstScreenBrief": "",
+  "brandVoice": {
+    "headline": "Fit a 30-second cut",
+    "lede": "Extend a track to fit your cut for free."
+  },
+  "signatureObject": "",
+  "subjectInventory": []
+},
+  "composition": {
+  "root": {
+    "type": "shell",
+    "children": [
+      {
+        "type": "nav"
+      },
+      {
+        "type": "stack",
+        "children": [
+          {
+            "type": "hero",
+            "variant": "单行片名"
+          },
+          {
+            "type": "tool",
+            "variant": "选片井原位展开为源轨与樱桃色接片",
+            "capability": "extend"
+          }
+        ]
+      },
+      {
+        "type": "steps",
+        "source": "workflow"
+      },
+      {
+        "type": "row",
+        "children": [
+          {
+            "type": "steps",
+            "source": "audio-example",
+            "span": 8
+          },
+          {
+            "type": "media",
+            "source": "audio-example",
+            "span": 4
+          }
+        ]
+      },
+      {
+        "type": "prose",
+        "source": "formats-and-limits"
+      },
+      {
+        "type": "faq"
+      },
+      {
+        "type": "actions",
+        "source": "extend"
+      },
+      {
+        "type": "footer"
+      }
+    ]
+  }
+},
+  "routeCompositions": {
+  "/pricing/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "cards",
+          "source": "plans"
+        },
+        {
+          "type": "table",
+          "source": "comparison",
+          "mobilePresentation": "cards"
+        },
+        {
+          "type": "faq",
+          "source": "faq"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/contact/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "actions",
+          "variant": "支持消息表单"
+        },
+        {
+          "type": "prose",
+          "source": "editor"
+        },
+        {
+          "type": "prose",
+          "source": "orders-and-data"
+        },
+        {
+          "type": "prose",
+          "source": "limits"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/privacy/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "prose",
+          "source": "audio"
+        },
+        {
+          "type": "prose",
+          "source": "account-and-payment"
+        },
+        {
+          "type": "prose",
+          "source": "rights"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/terms/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "prose",
+          "source": "acceptable-use"
+        },
+        {
+          "type": "prose",
+          "source": "purchases"
+        },
+        {
+          "type": "prose",
+          "source": "liability"
+        },
+        {
+          "type": "prose",
+          "source": "termination"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/cookies/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "prose",
+          "source": "categories"
+        },
+        {
+          "type": "prose",
+          "source": "clear"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/refund/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "prose",
+          "source": "paid-orders"
+        },
+        {
+          "type": "prose",
+          "source": "before-you-pay"
+        },
+        {
+          "type": "steps",
+          "source": "request-a-refund"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "stack",
+          "children": [
+            {
+              "type": "hero",
+              "variant": "单行片名"
+            },
+            {
+              "type": "tool",
+              "variant": "选片井原位展开为源轨与樱桃色接片",
+              "capability": "extend"
+            }
+          ]
+        },
+        {
+          "type": "steps",
+          "source": "workflow"
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "steps",
+              "source": "audio-example",
+              "span": 8
+            },
+            {
+              "type": "media",
+              "source": "audio-example",
+              "span": 4
+            }
+          ]
+        },
+        {
+          "type": "prose",
+          "source": "formats-and-limits"
+        },
+        {
+          "type": "faq"
+        },
+        {
+          "type": "actions",
+          "source": "extend"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  }
+},
+  "capabilities": [],
+  "toolSpecs": [
+  {
+    "id": "extend",
+    "title": "AI Music Extender",
+    "jtbd": "From a local MP3 or WAV, make two previewable edits of the target duration by inserting source audio at the chosen point or replacing its suffix with new instrumental music, then export the chosen full WAV with retained samples unchanged.",
+    "inputs": [
+      {
+        "id": "source",
+        "kind": "file",
+        "label": "Choose file",
+        "required": true,
+        "typical": {
+          "kind": "instrumental",
+          "profile": "24–180秒器乐 MP3 或 WAV，1–32 MB"
+        }
+      },
+      {
+        "id": "mode",
+        "kind": "select",
+        "label": "Mode",
+        "required": true,
+        "options": [
+          {
+            "value": "new",
+            "label": "AI Continuation"
+          },
+          {
+            "value": "insert",
+            "label": "Original Track Extension"
+          }
+        ]
+      },
+      {
+        "id": "point",
+        "kind": "number",
+        "label": "Start (s)",
+        "required": true
+      },
+      {
+        "id": "total",
+        "kind": "number",
+        "label": "Target total (s)",
+        "required": true
+      }
+    ],
+    "output": {
+      "label": "Two edits",
+      "description": "按源节拍和声作曲或择段插入；两个版本的原声与新增段标色，输出总秒数、接缝试听、所选整轨浮点 WAV 和单独新增段"
+    },
+    "acceptance": [
+      {
+        "id": "ending",
+        "given": {
+          "mode": "new",
+          "point": "3",
+          "total": "9"
+        },
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "9 s"
+          },
+          {
+            "kind": "contains",
+            "value": "Take B"
+          }
+        ],
+        "actions": [
+          {
+            "do": "click",
+            "target": "@primary"
+          },
+          {
+            "do": "click",
+            "target": "Play join"
+          },
+          {
+            "do": "expect-audio"
+          },
+          {
+            "do": "download",
+            "target": "Export selected WAV",
+            "type": "wav",
+            "minSeconds": 9
+          }
+        ],
+        "files": {
+          "source": {
+            "name": "shipsite-test-music.wav",
+            "mimeType": "audio/wav",
+            "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
+          }
+        }
+      },
+      {
+        "id": "break",
+        "given": {
+          "mode": "insert",
+          "point": "2",
+          "total": "8"
+        },
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "8 s"
+          }
+        ],
+        "actions": [
+          {
+            "do": "click",
+            "target": "@primary"
+          },
+          {
+            "do": "click",
+            "target": "Take B"
+          },
+          {
+            "do": "download",
+            "target": "Export selected WAV",
+            "type": "wav",
+            "minSeconds": 8
+          }
+        ],
+        "files": {
+          "source": {
+            "name": "shipsite-test-music.wav",
+            "mimeType": "audio/wav",
+            "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
+          }
+        }
+      }
+    ],
+    "execution": "client",
+    "privacy": "in-browser",
+    "privacyNote": "仅设备解码与合成"
+  }
+],
+  "runtimeRequirements": {"requiresCapability":true,"requiredCapabilityOperations":[],"toolPromises":["From a local MP3 or WAV, make two previewable edits of the target duration by inserting source audio at the chosen point or replacing its suffix with new instrumental music, then export the chosen full WAV with retained samples unchanged."],"requiresAuth":true,"requiresBilling":false},
+  "publicSalesAllowed": false,
+  "freeFirstLaunch": {"reason":"no_domain","deferred":["own_domain","google_sign_in"]},
+  "runtimePrivacy": {"analytics":"aggregate","requiresConsent":false},
+  "demandSelectionHash": "b86f3983e442df20c711b75c2bd9f0e5dbe2d84b8c01a986fcd624d166d52038",
+  "assetPlan": [
+  {
+    "path": "/images/entities/zoomed-waveform-and-looped-playback-at-the-join.svg",
+    "subject": "Zoomed waveform and looped playback at the join",
+    "purpose": "",
+    "alt": "Zoomed waveform and looped playback at the join",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "Zoomed waveform and looped playback at the join",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/tracks-per-purchase.svg",
+    "subject": "Tracks per purchase",
+    "purpose": "",
+    "alt": "Tracks per purchase",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "Tracks per purchase",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/uses-per-purchase.svg",
+    "subject": "Uses per purchase",
+    "purpose": "",
+    "alt": "Uses per purchase",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "Uses per purchase",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/variants-per-edit.svg",
+    "subject": "Variants per edit",
+    "purpose": "",
+    "alt": "Variants per edit",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "Variants per edit",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/new-instrumental-music-per-edit.svg",
+    "subject": "New instrumental music per edit",
+    "purpose": "",
+    "alt": "New instrumental music per edit",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "New instrumental music per edit",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  }
+],
+  "recipeCss": "",
+  "qualityContractVersion": "site-factory-v2.1@2.1.0",
+  "runtimeCapabilityTruth": {
+  "executableCapabilityIds": [
+    "extend"
+  ],
+  "authE2E": false,
+  "billingE2E": false,
+  "backendMode": "WORKER_REQUIRED"
+},
+  "fontLinks": ["https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&display=swap","https://fonts.googleapis.com/css2?family=Manrope:wght@400;700&display=swap"],
+  "ogImage": null,
+  "brandLogo": "/brand/logo.svg",
+  "footerGroups": [
+  {
+    "title": "Editing",
+    "links": [
+      {
+        "label": "AI Music Extender",
+        "href": "/"
+      },
+      {
+        "label": "Pricing",
+        "href": "/pricing/"
+      },
+      {
+        "label": "Contact Support",
+        "href": "/contact/"
+      }
+    ]
+  },
+  {
+    "title": "Policies",
+    "links": [
+      {
+        "label": "Privacy Policy",
+        "href": "/privacy/"
+      },
+      {
+        "label": "Terms of Service",
+        "href": "/terms/"
+      },
+      {
+        "label": "Cookie Policy",
+        "href": "/cookies/"
+      },
+      {
+        "label": "Refund Policy",
+        "href": "/refund/"
+      }
+    ]
+  }
+],
+  "footerNote": "AI Music Extender is independently run by its owner."
+}

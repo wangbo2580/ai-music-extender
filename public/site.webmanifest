@@ -1,0 +1,16 @@
+{
+  "name": "AI Music Extender",
+  "short_name": "AI Music Extender",
+  "description": "Extend an existing track to your target duration. Keep the original or compose a new instrumental section, preview the seam, and export WAV.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#ffacc3",
+  "theme_color": "#ffacc3",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}

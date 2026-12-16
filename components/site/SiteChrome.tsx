@@ -1,0 +1,10 @@
+import {Header,Footer} from '@/components/Layout';
+import type {Route,SiteConfig} from '@/lib/site-config';
+import {uiStringsFor} from '@/lib/ui-strings';
+export function SiteHeader({config,route}:{config:SiteConfig,route:Route}){
+ const t=uiStringsFor(config.language);
+ return <><a className="skip" href="#main">{t.skip}</a><Header brand={<a href="/">{config.brandLogo&&<img src={config.brandLogo} width={38} height={38} alt=""/>}{config.brandName}</a>} links={config.nav.map(link=><a key={link.href} href={link.href} aria-current={route.path===link.href?'page':undefined}>{link.label}</a>)} menuLabel={t.menu}/></>
+}
+export function SiteFooter({config}:{config:SiteConfig}){
+ return <Footer smallprint={config.footerNote}>{(config.footerGroups??[]).map(group=><div key={group.title}><strong>{group.title}</strong>{group.links.map(link=><a key={link.href} href={link.href}>{link.label}</a>)}</div>)}</Footer>
+}

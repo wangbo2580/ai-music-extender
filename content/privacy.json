@@ -1,0 +1,40 @@
+{
+  "title": "AI Music Extender Privacy Policy",
+  "description": "See what stays on your device and what is processed when you sign in, pay or contact support.",
+  "h1": "Privacy Policy",
+  "heroText": "AI Music Extender is an independent site run by its owner.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "audio",
+      "title": "Your audio",
+      "body": "The editor processes your files and settings in your browser for the edit. The site does not receive or keep your audio; exports you save remain on your device."
+    },
+    {
+      "id": "account-and-payment",
+      "title": "Accounts and payments",
+      "body": "The sign-in provider processes your account email for sign-in, purchases, receipts and notices. The hosted payment provider handles and retains payment details; this site does not hold your card details.",
+      "items": [
+        {
+          "title": "Account retention",
+          "body": "Your account email is kept while your account is open and deleted on request after closure."
+        },
+        {
+          "title": "Support messages",
+          "body": "The site receives the information you enter in the support form so the owner can respond. Do not include audio files or card details."
+        }
+      ]
+    },
+    {
+      "id": "rights",
+      "title": "Your privacy choices",
+      "body": "Use [Contact Support](/contact/) to request access, correction or deletion, or to ask about your information. See the [Cookie Policy](/cookies/) for browser settings."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "AI Music Extender Privacy Policy",
+    "url": "https://site.example/privacy/"
+  }
+}
