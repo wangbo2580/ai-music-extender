@@ -143,7 +143,7 @@ export async function compose(song:Song,end:number,seconds:number,style:string,v
   return {analysis,tail:{rate,channels:parts}};
 }
 // Interleave in blocks so even long stereo exports yield to transport and cancel.
-export async function wave(prefix:Song,end:number,tail:Song,progress:Progress){
+export async function wave(prefix:Song,end:number,tail:Song,progress:Progress,keepSuffix=false){
   const {rate,channels}=tail, count=channels.length, width=4*count;
   const header=new ArrayBuffer(44), view=new DataView(header);
   const text=(i:number,s:string)=>Array.from(s).forEach((c,j)=>view.setUint8(i+j,c.charCodeAt(0)));
@@ -154,16 +154,46 @@ export async function wave(prefix:Song,end:number,tail:Song,progress:Progress){
     text(36,'data');view.setUint32(40,frames*width,true); return header.slice(0);
   }
   const chunks:Blob[]=[];
-  for(const [song,frames] of [[prefix,end],[tail,channels[0].length]] as const){
+  const suffix=keepSuffix?prefix.channels[0].length-end:0;
+  for(const [song,frames,offset] of [[prefix,end,0],[tail,channels[0].length,0],[prefix,suffix,end]] as const){
     const blocks:Blob[]=[];
     for(let j=0;j<frames;j+=524288){
       const size=Math.min(524288,frames-j), data=new Float32Array(size*count);
-      for(let c=0;c<count;c++)for(let i=0;i<size;i++)data[i*count+c]=song.channels[c][j+i];
+      for(let c=0;c<count;c++)for(let i=0;i<size;i++)data[i*count+c]=song.channels[c][offset+j+i];
       blocks.push(new Blob([data.buffer]));
-      if(song===prefix)progress(86+Math.floor(13*j/frames)); await pause();
+      if(song===prefix)progress(86+Math.floor(13*(offset+j)/(end+suffix))); await pause();
     }
     chunks.push(new Blob(blocks));
   }
   const options={type:'audio/wav'};
-  return {full:new Blob([fileHead(end+channels[0].length),...chunks],options),extension:new Blob([fileHead(channels[0].length),chunks[1]],options)};
+  return {full:new Blob([fileHead(end+suffix+channels[0].length),...chunks],options),extension:new Blob([fileHead(channels[0].length),chunks[1]],options)};
+}
+
+// Select a phrase near the join, loop on beat multiples and smooth only
+// samples inside the insert. The original to either side is never faded.
+export async function insert(song:Song,cut:number,frames:number,variant:number,progress:Progress){
+ const {rate,channels}=song, n=channels[0].length;
+ const focus=Math.min(n,Math.max(cut,Math.min(n,rate*6)));
+ let beat=rate/2;
+ try{beat=inspect(song,focus).beat*rate}catch{/* silent passage: keep the timing */}
+ const span=Math.min(n, Math.max(1,Math.round(beat*(variant%2?8:16))));
+ const start=variant%2?Math.min(n-span,Math.max(0,cut-Math.floor(span/2))):Math.max(0,cut-span);
+ const fade=Math.min(Math.floor(span/5),Math.round(rate*.012),Math.floor(frames/2));
+ const out=channels.map(()=>new Float32Array(frames));
+ const shift=variant%2?Math.floor(span/2):0;
+ for(let k=0;k<frames;k+=131072){
+  progress(10+Math.round(73*k/frames));await pause();
+  for(const [i,a] of channels.entries()){
+   for(let j=k;j<Math.min(frames,k+131072);j++){
+    const p=(j+shift)%span;
+    let v=a[start+p];
+    if(p<fade && j>=fade)v=v*(p/fade)+a[start+span-1-p]*(1-p/fade);
+    if(j<fade)v=v*(j/fade)+(a[cut-1]||0)*(1-j/fade);
+    const left=frames-j-1;
+    if(left<fade)v=v*(left/fade)+(a[cut]||0)*(1-left/fade);
+    out[i][j]=v;
+   }
+  }
+ }
+ return {rate,channels:out};
 }

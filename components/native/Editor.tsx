@@ -1,51 +1,66 @@
 'use client';
 import {useState,useRef,useMemo,useEffect} from 'react';
 import {Dropzone,ToolFrame,PrimaryAction} from '@/components/Layout';
-import {compose,wave,type Song} from '@/lib/composer';
-import type {uiStringsFor} from '@/lib/ui-strings';
-type Text=ReturnType<typeof uiStringsFor>;
+import {compose,insert,wave,type Song} from '@/lib/composer';
+import type {UiStrings} from '@/lib/ui-strings';
 type Source={song:Song;name:string;url:string;duration:number};
-type Take={song:Song;url:string};
-const fmt=(v:number)=>Number(v.toFixed(2))+' s';
-function Waveform({song,point,take,time}:{song:Song;point:number;take?:Take;time:number}){
+type Take={song:Song;url:string;part:string};
+const fmt=(v:number)=>Number(v.toFixed(3))+' s';
+function Waveform({song,point,take,time,keep}:{song:Song;point:number;take?:Take;time:number;keep:boolean}){
  const bars=useMemo(()=>{
- const a=song.channels[0], b=take?.song.channels[0], cut=Math.round(point*song.rate), n=b?cut+b.length:a.length;
- const levels=Array.from({length:184},(_,i)=>{let peak=0;for(let j=Math.floor(i*n/184);j<(i+1)*n/184;j+=Math.max(1,Math.floor(n/184/320)))peak=Math.max(peak,Math.abs(b&&j>=cut?b[j-cut]:a[j]||0));return peak});
- const scale=118/Math.max(.01,...levels);return {levels,scale,n,x:920*cut/n};
- },[song,take,point]);
- return <svg className="wave" aria-hidden="true" viewBox="0 0 920 128" preserveAspectRatio="none">{bars.levels.map((p,i)=>{const h=Math.max(4,p*bars.scale);return <rect key={i} x={5*i} y={64-h/2} width={3.6} height={h} rx={1.8} fill={5*i<bars.x?'#450d29':take?'#ad114e':'#a67b8d'}/>})}<path d={`M${bars.x} 0v128`} stroke="#30091e" strokeWidth="4"/>{time>0&&<path d={`M${920*time*song.rate/bars.n} 0v128`} stroke="white" strokeWidth="5"/>}</svg>
+ const a=song.channels[0],b=take?.song.channels[0],cut=Math.max(0,Math.min(a.length,Math.round(point*song.rate))),n=b?(keep?a.length:cut)+b.length:a.length;
+ const levels=Array.from({length:230},(_,i)=>{let peak=0;for(let j=Math.floor(i*n/230);j<(i+1)*n/230;j+=Math.max(1,Math.floor(n/230/320))){const v=!b||j<cut?a[j]:j<cut+b.length?b[j-cut]:a[j-b.length];peak=Math.max(peak,Math.abs(v||0))}return peak});
+ return {levels,scale:110/Math.max(.01,...levels),n,x:920*cut/n,end:920*(cut+(b?.length||0))/n};
+ },[song,take,point,keep]);
+ return <svg className="wave" aria-hidden="true" viewBox="0 0 920 128" preserveAspectRatio="none">{take&&<rect x={bars.x} width={bars.end-bars.x} height={128} fill="#ffacc3"/>}{bars.levels.map((p,i)=>{const h=Math.max(4,p*bars.scale);return <rect key={i} x={4*i} y={64-h/2} width={2.9} height={h} rx={1.4} fill={4*i<bars.x?'#301524':take&&4*i<bars.end?'#a00040':keep?'#301524':'#987481'}/>})}<path d={`M${bars.x} 0v128`} stroke="#a00040" strokeWidth="4"/>{time>0&&<path d={`M${920*time*song.rate/bars.n} 0v128`} stroke="white" strokeWidth="5"/>}</svg>
 }
-export default function Editor({t}:{t:Text}){
- const file=useRef<HTMLInputElement>(null), audio=useRef<HTMLAudioElement>(null), job=useRef(0), variation=useRef(0);
- const [over,drag]=useState(false),[source,setSource]=useState<Source>(),[take,setTake]=useState<Take>(),[point,setPoint]=useState(0),[length,setLength]=useState('8'),[direction,setDirection]=useState('match'),[error,fail]=useState<''|'bad'|'quiet'|'invalid'|'fail'|'playback'>(''),[progress,mark]=useState(0),[reading,read]=useState(false),[playing,play]=useState(false),[time,seek]=useState(0);
- useEffect(()=>()=>{if(source) URL.revokeObjectURL(source.url)},[source]);
- useEffect(()=>()=>{if(take) URL.revokeObjectURL(take.url)},[take]);
- const busy=progress>0, duration=take?point+Number(length):source?.duration||0;
- function reset(){audio.current?.pause();play(false);seek(0);fail('');setTake(undefined);mark(0);job.current++}
- async function load(f?:File){if(!f||busy)return; reset();const id=job.current;setSource(undefined);read(true);
- try{if(!/\.(mp3|wav)$/i.test(f.name))throw Error();const context=new OfflineAudioContext(2,1,44100);const decoded=await context.decodeAudioData(await f.arrayBuffer()); if(id!==job.current)return;
- const song={rate:decoded.sampleRate,channels:Array.from({length:Math.min(2,decoded.numberOfChannels)},(_,i)=>decoded.getChannelData(i))};setPoint(decoded.duration);setSource({name:f.name,duration:decoded.duration,song,url:URL.createObjectURL(f)});variation.current=0;
+export default function Editor({t}:{t:UiStrings}){
+ const file=useRef<HTMLInputElement>(null),audio=useRef<HTMLAudioElement>(null),job=useRef(0),variation=useRef(0);
+ const [joining,setJoin]=useState(false);
+ const [over,drag]=useState(false),[source,setSource]=useState<Source>(),[takes,setTakes]=useState<Take[]>([]),[index,pick]=useState(0),[startText,setPoint]=useState(''),[total,setTotal]=useState(''),[mode,setMode]=useState('new'),[error,fail]=useState<''|'bad'|'quiet'|'fail'|'playback'|'range'|'longer'|'limit'>(''),[progress,mark]=useState(0),[reading,read]=useState(false),[playing,play]=useState(false),[time,seek]=useState(0);
+ const take=takes[index],keep=mode==='insert',point=Number(startText),busy=progress>0,rate=source?.song.rate||44100,cut=Math.round(point*rate),frames=Math.round(Number(total)*rate)-(keep?source?.song.channels[0].length||0:cut),duration=take?Number(total):source?.duration||0;
+ const invalid=!startText||point<0||cut>(source?.song.channels[0].length||0)||(!keep&&cut<1)?'range':frames<1?'longer':!keep&&frames>15*rate?'limit':'';
+ useEffect(()=>()=>{if(source)URL.revokeObjectURL(source.url)},[source]);
+ useEffect(()=>()=>{for(const x of takes){URL.revokeObjectURL(x.url);URL.revokeObjectURL(x.part)}},[takes]);
+ function stop(){audio.current?.pause();play(false);seek(0)}
+ function reset(){stop();fail('');setTakes([]);pick(0);mark(0);job.current++}
+ async function load(f?:File,sample=false){if((!f&&!sample)||busy||reading)return;reset();const id=job.current;setSource(undefined);read(true);
+ try{if(sample)f=new File([await (await fetch('/carefree.wav')).blob()],t.sampleTitle,{type:'audio/wav'});if(!f||!(/\.(mp3|wav)$/i.test(f.name)))throw Error();const context=new OfflineAudioContext(2,1,44100);const decoded=await context.decodeAudioData(await f.arrayBuffer());if(id!==job.current)return;
+ const song={rate:decoded.sampleRate,channels:Array.from({length:decoded.numberOfChannels},(_,i)=>decoded.getChannelData(i))};setPoint(prev=>prev||String(+decoded.duration.toFixed(6)));setTotal(prev=>prev||String(+(decoded.duration+6).toFixed(6)));setSource({name:f.name,duration:decoded.duration,song,url:URL.createObjectURL(f)});variation.current=0;
  }catch{if(id===job.current)fail('bad')}finally{if(id===job.current)read(false)}}
- async function start(){if(busy||reading)return;if(!source){file.current?.click();return}if(!(Number(length)>=1&&Number(length)<=15)){fail('invalid');return}reset();const id=job.current;mark(1);
- const update=(p:number)=>{if(job.current!==id)throw Error('cancel');mark(Math.max(1,p))};
- try{await new Promise(r=>setTimeout(r,50));const result=await compose(source.song,point,Number(length),direction,variation.current++,update);const song=result.tail;const blob=await wave(source.song,point,song,update);if(id!==job.current)return;setTake({song,url:URL.createObjectURL(blob.full)});seek(Math.max(0,point-3));mark(0)}catch(e){if(id===job.current){fail(e instanceof Error&&e.message==='silent'?'quiet':'fail');mark(0)}}}
- async function toggle(){const a=audio.current;if(!a)return;if(!a.paused){a.pause();return}try{fail('');a.currentTime=time>=duration-.01?(take?Math.max(0,point-3):0):time;await a.play()}catch{fail('playback')}}
- const stage=progress<30?t.analyze:progress<86?t.composing:t.writing;
- const change=()=>file.current?.click();
- return <div data-capability="extend" data-operation="extend" data-state={busy?'working':error?'error':take?'success':source?'ready':'empty'} data-error={error||undefined} data-tool-id="extend">
- <ToolFrame id="extend" label={t.start} state={busy?'working':error?'error':take?'success':'idle'} error={error||undefined} input={<div className="studio">
- <input ref={file} type="file" data-tool-input="source" aria-label={t.choose} hidden accept="audio/wav,audio/mpeg,.wav,.mp3" onChange={e=>{void load(e.target.files?.[0]);e.target.value=''}}/>
- {!source?<div onDragOver={e=>{e.preventDefault();drag(true)}} onDragLeave={()=>drag(false)} onDrop={e=>{e.preventDefault();drag(false);void load(e.dataTransfer.files[0])}} onClick={change}><Dropzone className="empty" over={over}><svg width="80" height="64" viewBox="0 0 80 64" stroke="#450d29" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" fill="none" aria-hidden="true"><path d="M8 30v12m10-22v24m10-16v8M40 42V6L29 17M40 6l11 11M10 52v5h60v-5"/><path stroke="#ad114e" d="M52 28v8m10-16v24m10-14v12"/></svg><strong className="text-heading">{t.drop}</strong><button type="button" data-primary-upload="" disabled={reading} onClick={e=>{e.stopPropagation();change()}}>{reading?t.reading:t.choose}</button></Dropzone></div>:<div className="loaded studio">
- <div className="ss-repel"><b>{source.name}</b><button className="link" disabled={busy} onClick={change}>{t.change}</button></div>
- <Waveform song={source.song} point={point} take={take} time={time}/>
- <audio ref={audio} src={take?.url||source.url} onPlay={()=>play(true)} onPause={()=>play(false)} onTimeUpdate={e=>{if(!e.currentTarget.paused)seek(e.currentTarget.currentTime)}} onEnded={()=>{play(false);seek(take?Math.max(0,point-3):0)}}/>
- {!busy&&<><div className="ss-repel"><button className="ss-secondary" data-playing={playing} onClick={toggle}>{playing?t.pause:take?time===Math.max(0,point-3)?t.preview:t.resume:t.play}</button><output>{fmt(time)} / {fmt(duration)}</output></div>
- <input type="range" min={0} max={duration} step="any" aria-label={t.seek} value={time} onChange={e=>{const v=Number(e.target.value);seek(v);if(audio.current)audio.current.currentTime=v}}/>
- {take?<div data-tool-output="" className="studio"><div className="ss-repel"><span>{t.original} {fmt(point)}</span><strong>{t.extension} +{fmt(Number(length))}</strong></div><a className="ss-primary" href={take.url} download={source.name.replace(/\.[^.]+$/,'')+'-extended.wav'}>{t.full}</a><button className="link" onClick={reset}>{t.edit}</button></div>:<><label className="ss-repel" htmlFor="point">{t.point}<output>{fmt(point)}</output></label><input id="point" data-tool-input="point" type="range" min={Math.min(.1,source.duration)} max={source.duration} step="any" value={point} onChange={e=>{fail('');setPoint(Number(e.target.value))}}/><label className="ss-repel">{t.length}<input data-tool-input="length" type="number" min={1} max={15} step="any" value={length} onChange={e=>{setLength(e.target.value);fail('')}}/></label><details><summary>{t.options}</summary><label className="ss-repel">{t.direction}<select data-tool-input="direction" value={direction} onChange={e=>setDirection(e.target.value)}><option value="match">{t.match}</option><option value="resolve">{t.resolve}</option><option value="build">{t.build}</option></select></label></details></>}
- </>}
- </div>}
+ async function start(){if(busy||reading)return;if(!source){file.current?.click();return}if(invalid){fail(invalid);return}reset();const id=job.current;mark(1);const results:Take[]=[];
+ try{await new Promise(r=>setTimeout(r,40));for(let i=0;i<2;i++){
+ const update=(p:number)=>{if(job.current!==id)throw Error('cancel');mark(Math.min(99,Math.max(1,Math.floor((100*i+p)/2))))};
+ const song=keep?await insert(source.song,cut,frames,i,update):(await compose(source.song,point,frames/rate,i?'resolve':'match',variation.current++,update)).tail;
+ const blob=await wave(source.song,cut,song,update,keep);update(100);
+ const extra=await wave(source.song,0,song,()=>{if(job.current!==id)throw Error('cancel')});update(100);
+ results.push({song,url:URL.createObjectURL(blob.full),part:URL.createObjectURL(extra.full)});
+ }setTakes(results);mark(0);
+ }catch(e){for(const x of results){URL.revokeObjectURL(x.url);URL.revokeObjectURL(x.part)}if(id===job.current){fail(e instanceof Error&&e.message==='silent'?'quiet':'fail');mark(0)}}}
+ async function toggle(join=false){const a=audio.current;if(!a)return;if(!a.paused&&(!join||joining)){a.pause();return}try{setJoin(join);fail('');a.currentTime=join?Math.max(0,point-3):time>=duration-.01?0:time;await a.play()}catch{fail('playback')}}
+ const stage=progress%50>=43?t.writing:progress<14?t.analyze:progress<50?t.first:t.second;
+ const change=()=>file.current?.click(),state=busy?'working':error?'error':take?'success':'idle';
+ const settings=<div className="timings"><label>{t.mode}<select disabled={busy} data-tool-input="mode" value={mode} onChange={e=>{setMode(e.target.value);fail('')}}><option value="new">{t.fresh}</option><option value="insert">{t.insert}</option></select></label>
+ <label>{t.from}<input disabled={busy} type="number" step="any" data-tool-input="point" value={startText} onChange={e=>{setPoint(e.target.value);fail('')}}/></label>
+ <label>{t.total}<input disabled={busy} type="number" step="any" data-tool-input="total" value={total} onChange={e=>{setTotal(e.target.value);fail('')}}/></label></div>;
+ return <div data-capability="extend" data-operation="extend" data-state={state} data-error={error||undefined} data-tool-id="extend">
+ <ToolFrame id="extend" label={t.generate} state={state} error={error||undefined} input={<div className="studio">
+ <input ref={file} id="track-file" type="file" data-tool-input="source" aria-label={t.choose} hidden accept="audio/wav,audio/mpeg,.wav,.mp3" onChange={e=>{void load(e.target.files?.[0]);e.target.value=''}}/>
+ {!source?<><div onDragOver={e=>{e.preventDefault();drag(true)}} onDragLeave={()=>drag(false)} onDrop={e=>{e.preventDefault();drag(false);void load(e.dataTransfer.files[0])}} onClick={change}><Dropzone className="empty" over={over}><svg width="88" height="68" viewBox="0 0 80 64" stroke="#301524" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" fill="none" aria-hidden="true"><path d="M8 30v12m10-22v24m10-16v8M40 42V6L29 17M40 6l11 11M10 52v5h60v-5"/><path stroke="#a00040" d="M52 28v8m10-16v24m10-14v12"/></svg><label htmlFor="track-file" onClick={e=>e.stopPropagation()}><strong>{t.drop}</strong></label><button type="button" className="ss-primary" aria-controls="track-file" data-primary-upload="" disabled={reading} onClick={e=>{e.stopPropagation();change()}}>{reading?t.reading:error?t.another:t.choose}</button></Dropzone></div><button className="link sample" disabled={reading} onClick={()=>load(undefined,true)}>{t.sample}</button><details className="setup"><summary>{t.options}</summary>{settings}</details></>:<>
+ <div className="ss-repel"><b>{source.name}</b><button className="link" disabled={busy} onClick={()=>{reset();setPoint('');setTotal('');setSource(undefined)}}>{t.clear}</button></div>
+ {!take&&settings}
+ {!take&&<div className="ss-repel"><span>{keep?t.keep:t.replace}</span>{!invalid&&<strong>{t.added} +{fmt(frames/rate)}</strong>}</div>}
+ <div className="studio" data-tool-output={take?'':undefined}>
+ {take&&<div className="transport"><button className="ss-secondary" aria-pressed={index===0} onClick={()=>{stop();pick(0)}}>{t.a}</button><button className="ss-secondary" aria-pressed={index===1} onClick={()=>{stop();pick(1)}}>{t.b}</button><output>{index?t.b:t.a} {t.selected} ({index?t.a:t.b} {t.available})</output></div>}
+ <Waveform song={source.song} point={point} take={take} time={time} keep={keep}/>
+ <audio ref={audio} src={take?.url||source.url} onPlay={()=>play(true)} onPause={()=>play(false)} onTimeUpdate={e=>{if(!e.currentTarget.paused)seek(e.currentTarget.currentTime)}} onEnded={()=>{play(false);seek(0)}}/>
+ {take&&<div className="ss-repel"><span>{t.original} {fmt(keep?source.duration:point)}</span><strong className="added">{t.added} +{fmt(frames/rate)}</strong></div>}
+ {!busy&&<><div className="transport"><button className="ss-secondary" aria-pressed={playing} data-playing={playing} onClick={()=>toggle()}>{playing?t.pause:take?t.resume:t.play}</button>{take&&<button className="ss-secondary" onClick={()=>toggle(true)}>{joining&&playing?t.pauseJoin:t.join}</button>}<output>{fmt(time)} / {fmt(duration)}</output></div>
+ <input type="range" min={0} max={duration} step="any" aria-label={t.seek} value={time} onChange={e=>{const v=Number(e.target.value);seek(v);if(audio.current)audio.current.currentTime=v}}/></>}
+ {take&&<><div className="save"><a className="ss-primary" href={take.url} download={source.name.replace(/\.[^.]+$/,'')+'-extended.wav'}>{t.save}</a><a href={take.part} download="added.wav">{t.section}</a></div><button className="link" onClick={reset}>{t.edit}</button></>}
+ </div></>}
  {error&&<p role="alert">{t[error]}</p>}
  {busy&&<><div className="ss-repel" role="status">{stage} {progress}%<button className="link" onClick={reset}>{t.cancel}</button></div><progress aria-label={stage} max={100} value={progress}/></>}
- {!take&&<PrimaryAction data-tool-run="" aria-disabled={!source||busy} onClick={start}>{busy?t.work:source?t.start:t.add}</PrimaryAction>}
+ {!take&&<PrimaryAction data-tool-primary="" data-tool-run="" aria-disabled={!source||busy||!!invalid} onClick={start}>{busy?t.work:!source?t.add:invalid?t.fix:error?t.retry:t.generate}</PrimaryAction>}
  </div>}/></div>
 }

@@ -1,0 +1,23 @@
+import {Faq,Points} from '@/components/Layout';
+import {SiteHeader,SiteFooter} from '@/components/site/SiteChrome';
+import {uiStringsFor} from '@/lib/ui-strings';
+import type {NativeRouteProps} from './registry';
+import Support from './Support';
+function links(value:string){return value.split(/(\[[^\]]+\]\([^)]+\))/g).map((v,i)=>{const m=v.match(/^\[([^\]]+)\]\(([^)]+)\)$/);return m?<a key={i} href={m[2]}>{m[1]}</a>:v})}
+function Inside({config,route,content,kind}:NativeRouteProps & {kind:string}){
+ const t=uiStringsFor(config.language);
+ return <><SiteHeader config={config} route={route}/><main id="main" className="inner"><div className="innerHead"><h1>{content.h1}</h1><p>{links(content.heroText||'')}</p></div>
+ <article className={kind}>{kind==='contact'&&<Support t={t}/>}
+ {content.sections.map(s=><section key={s.id} id={s.id}><h2>{s.title}</h2><p>{links(s.body||'')}</p>
+ {s.items&&(kind==='offers'?<div className="plansGrid">{s.items.map((item,i)=>{const [price,...body]=item.body.split('. ');return <div key={item.title}><h3>{item.title}</h3><b>{price}</b><p>{body.join('. ')}</p>{i===0?<a className="ss-primary" href="/">{content.ctas?.[0]?.label}</a>:<span>{t.unavailable}</span>}</div>})}</div>:<Points items={s.items}/>)}
+ {s.steps&&<Points items={s.steps} ordered/>}
+ {s.table&&<div className="ss-scroll" role="region" aria-label={s.title} tabIndex={0}><table><caption>{s.table.caption}</caption><thead><tr>{s.table.columns.map(c=><th key={c} scope="col">{c}</th>)}</tr></thead><tbody>{s.table.rows.map(r=><tr key={r.cells[0]}>{r.cells.map((c,i)=>i?<td key={i}>{c}</td>:<th key={i} scope="row">{c}</th>)}</tr>)}</tbody></table></div>}
+ {s.id==='faq'&&<Faq items={content.faq||[]}/>}</section>)}
+ </article></main><SiteFooter config={config}/></>
+}
+export function Pricing(p:NativeRouteProps){return <Inside {...p} kind="offers"/>}
+export function Contact(p:NativeRouteProps){return <Inside {...p} kind="contact"/>}
+export function Refund(p:NativeRouteProps){return <Inside {...p} kind="refund"/>}
+export function Terms(p:NativeRouteProps){return <Inside {...p} kind="terms"/>}
+export function Privacy(p:NativeRouteProps){return <Inside {...p} kind="privacy"/>}
+export function Cookies(p:NativeRouteProps){return <Inside {...p} kind="cookies"/>}

@@ -1,25 +1,25 @@
 {
-  "title": "AI Music Extender Cookie Policy",
-  "description": "Learn which cookies sign-in and checkout need and how to clear them in your browser.",
+  "title": "Cookie Policy — AI Music Extender",
+  "description": "Cookie Policy for AI Music Extender: data practices, commitments, and how to reach the operator.",
   "h1": "Cookie Policy",
-  "heroText": "AI Music Extender uses only cookies needed for sign-in and checkout.",
+  "heroText": "This page states the cookie policy for AI Music Extender. Practices change only after this page is updated.",
   "ctas": [],
   "sections": [
     {
-      "id": "categories",
-      "title": "Cookies needed for purchases",
-      "body": "Sign-in cookies keep your account session working and checkout cookies support payment. There are no advertising or tracking cookies, so there is no optional cookie consent to give."
+      "id": "cookies",
+      "title": "Cookies",
+      "body": "This site uses no non-essential cookies, so no consent banner is required. If analytics or advertising cookies are ever introduced, this policy will be updated first and consent collected as described. To learn which pages help visitors, the live site counts page views and clicks in aggregate. These counts use no cookies, no visitor or session identifier and no storage on your device; individual counts are not linked to each other or to you, and browsers that send Do Not Track or Global Privacy Control are not counted."
     },
     {
-      "id": "clear",
-      "title": "Clear or block cookies",
-      "body": "Clear this site's cookies in your browser settings to remove them. Blocking necessary cookies may stop sign-in or checkout from working. See the [Privacy Policy](/privacy/) for how account and payment details are handled."
+      "id": "non-affiliation",
+      "title": "Non-Affiliation",
+      "body": "This site is an independent, unofficial reference and is not affiliated with, sponsored by, or endorsed by any product or trademark holder it describes. All trademarks belong to their respective owners."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "AI Music Extender Cookie Policy",
-    "url": "https://site.example/cookies/"
+    "name": "Cookie Policy",
+    "dateModified": "2026-12-16"
   }
 }
