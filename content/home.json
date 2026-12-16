@@ -8,70 +8,70 @@
     {
       "id": "workflow",
       "title": "Choose what changes",
-      "body": "Set where the edit begins and the target total duration. Choose a mode based on what you want to hear when the music reaches that point.",
-      "steps": [
-        {
-          "title": "Original Track Extension",
-          "body": "Insert material from the source as an intro, a break or an outro. The original melody and vocals stay in the track, including anything already timed to picture before the insertion."
-        },
+      "body": "Choose an MP3 or WAV and play the original. Set Start to the second where the music should change. Target total is the length of the finished track, including the part you keep.",
+      "items": [
         {
           "title": "AI Continuation",
-          "body": "Choose a continuation point to replace everything after it with a new section of instrumental music. The new passage takes cues from the source's rhythm and harmony; it does not continue singing."
+          "body": "Keep everything before Start and replace the rest with a new instrumental passage. The editor takes cues from the rhythm and harmony of your recording. It won’t continue a sung line."
+        },
+        {
+          "title": "Original Track Extension",
+          "body": "Insert material from your own recording and keep the rest of the track, including the original ending. Set Start to zero for an intro or to the end of the recording for an outro."
         }
       ]
     },
     {
       "id": "audio-example",
       "title": "Fit a 30-second cut",
-      "body": "Say your video soundtrack ends at 24 seconds but your closing shot holds for six more. Set 30 seconds as the total, not six.",
+      "body": "Select Use sample audio to load a 24-second excerpt of [\"Carefree\" by Kevin MacLeod](https://incompetech.com/music/royalty-free/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Imagine a final shot that holds six seconds longer than the music.",
       "steps": [
         {
           "title": "Keep the last cue",
-          "body": "If a drum hit at 23 seconds lands on a cut, place the change after that hit. If the track fades out and you want fresh music under the last shot, start the change before the fade instead."
+          "body": "Choose AI Continuation. Set Start to 24 and Target total to 30, then choose Generate two edits. If you want to replace the last two seconds instead, set Start to 22 and leave the total at 30."
         },
         {
           "title": "Listen across the join",
-          "body": "Start playback a few beats before the edit. Listen for a clipped note or a sudden change in loudness, then check whether the final phrase leaves room for any voice-over."
+          "body": "Use Play join to hear the transition into Take A. Switch to Take B and listen for which beat carries through more naturally. Check whether the last phrase leaves room for a voice-over."
         },
         {
           "title": "Bring it back to picture",
-          "body": "Take the full track back to your editor as a WAV download and align its start with the original clip. Check it against the last frame before exporting the video."
+          "body": "Choose Export selected WAV. Align the beginning of that file with the original clip in your video editor, then check the final beat against the closing frame."
         }
       ]
     },
     {
       "id": "formats-and-limits",
-      "title": "Files and retained audio",
-      "body": "Start with a local MP3 or WAV. Processing stays in your browser; see the [Privacy Policy](/privacy/) for what happens outside the editor.",
+      "title": "What’s in the WAV?",
+      "body": "The editor decodes and edits your recording in this browser. Your audio stays on your device. The [Privacy Policy](/privacy/) covers data used outside the editor.",
       "items": [
         {
-          "title": "Retained samples",
-          "body": "The export keeps the retained samples from the decoded source unchanged. [Browser audio decoding documentation](https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/decodeAudioData) explains why decoded samples may use a different sample rate from the input file."
+          "title": "Full track",
+          "body": "The full WAV combines the retained audio with your chosen take. It keeps the samples from the decoded recording in the parts you didn’t edit. Your [browser’s decoder](https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/decodeAudioData) can change the sample rate when opening a file."
         },
         {
-          "title": "Preview and export",
-          "body": "Your browser can prepare an audio edit separately from playing it, as described in the [browser audio rendering documentation](https://developer.mozilla.org/en-US/docs/Web/API/OfflineAudioContext)."
+          "title": "Added section only",
+          "body": "Use Save added section if the original is already on your timeline. Place this shorter WAV at Start. For an insertion, move the rest of the original forward by the length of the new section."
         }
       ]
     },
     {
       "id": "extend",
       "title": "Extend your track",
-      "body": "[Extend my track](/#tool)"
+      "body": "[Extend my track](#tool)"
     }
   ],
   "faq": [
     {
-      "question": "Where can I start an insertion if the music is already under dialogue?",
-      "answer": "Try a gap between spoken lines. An insertion shifts later cues, so recheck any beat that was timed to a cut after that point."
+      "question": "Where should I insert music under dialogue?",
+      "answer": "Try a gap between spoken lines. Inserting a passage shifts later cues, so check any beats timed to a cut after that point."
     },
     {
       "question": "How much new music can I add for free?",
-      "answer": "AI Continuation can write up to 15 seconds of new instrumental music per edit."
+      "answer": "AI Continuation can write up to 15 seconds of new instrumental music per edit. That counts from Start, not from the original ending."
     },
     {
       "question": "What if neither take fits the cut?",
-      "answer": "Try starting at a phrase boundary rather than halfway through a note. If you still need more takes, see the [editing plans](/pricing/)."
+      "answer": "Choose Edit extension and move Start to the end of a phrase rather than the middle of a note. Keep the same target total and generate again."
     }
   ],
   "schema": {

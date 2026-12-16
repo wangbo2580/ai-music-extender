@@ -2,52 +2,38 @@
   "title": "AI Music Extender Pricing",
   "description": "Compare basic editing, a single-track advanced edit, and continuation credits for additional instrumental takes.",
   "h1": "AI Music Extender Pricing",
-  "heroText": "Start with basic editing, then choose an option for finishing one track or trying more instrumental takes.",
+  "heroText": "Basic editing is free. Compare it with the planned one-time options for a single track or extra instrumental takes.",
   "ctas": [
     {
       "label": "Try basic editing",
       "href": "/",
       "primary": false
-    },
-    {
-      "label": "Buy advanced edit",
-      "href": "/pricing/",
-      "primary": false,
-      "action": "checkout",
-      "product": "single"
-    },
-    {
-      "label": "Buy continuation credits",
-      "href": "/pricing/",
-      "primary": false,
-      "action": "checkout",
-      "product": "credits"
     }
   ],
   "sections": [
     {
       "id": "plans",
       "title": "Editing plans",
-      "body": "Hosted checkout for paid edits.",
+      "body": "Only the free editor is available today. The two paid options are planned as one-time purchases, not subscriptions.",
       "items": [
         {
           "title": "Free",
-          "body": "$0. Preview your edit without signing in and download a full WAV without a watermark."
+          "body": "$0. Compare two takes without signing in. Export the full WAV or save just the added section, without a watermark."
         },
         {
           "title": "Single-Track Advanced Edit",
-          "body": "$7.99 once. Check the join more closely before exporting the edit for your project."
+          "body": "$7.99 once. Zoom in and loop the join to hear small timing changes. Includes three edits of one track."
         },
         {
           "title": "AI Continuation Credits",
-          "body": "$9.99 once. Try a different instrumental passage when the first one does not fit the cut."
+          "body": "$9.99 once. Try longer instrumental endings across different tracks. Includes ten uses with up to 30 seconds of new music per edit."
         }
       ]
     },
     {
       "id": "comparison",
       "title": "Compare editing options",
-      "body": "Choose by what you still need after listening to the basic result.",
+      "body": "Count only the new passage toward the continuation limit, not the part of your recording you keep.",
       "table": {
         "caption": "Editing options by plan",
         "columns": [
@@ -103,25 +89,25 @@
     {
       "id": "faq",
       "title": "Billing questions",
-      "body": "Check the delivery details before paying."
+      "body": "Here’s how the planned purchases will work when sales open."
     }
   ],
   "faq": [
     {
       "question": "Will I be charged again?",
-      "answer": "No. There is no automatic renewal and nothing to cancel."
+      "answer": "No. Neither option renews automatically, so there is nothing to cancel."
     },
     {
-      "question": "Do I need to sign in to buy?",
-      "answer": "Yes. Sign in so your purchase can be linked to your account. The hosted checkout shows any applicable tax before payment."
+      "question": "Do I need an account?",
+      "answer": "You can generate, preview and download for free without an account. Purchases will require signing in to link the order to you. Hosted checkout will show applicable tax before payment."
     },
     {
       "question": "Do continuation credits expire?",
       "answer": "No. Unused continuation credits do not expire."
     },
     {
-      "question": "What if my paid edit is not delivered?",
-      "answer": "If we cannot deliver what was shown at checkout, we refund the original payment method and remove the unused entitlement. See the [Refund Policy](/refund/) for how to request a refund."
+      "question": "What if a paid edit is not delivered?",
+      "answer": "If we cannot deliver what was shown at checkout, we refund the original payment method and remove the unused entitlement. See the [Refund Policy](/refund/) for what to include with your request."
     }
   ],
   "schema": {
