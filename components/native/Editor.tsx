@@ -2,6 +2,7 @@
 import {useState,useRef,useMemo,useEffect} from 'react';
 import {Dropzone,ToolFrame,PrimaryAction} from '@/components/Layout';
 import {compose,insert,wave,type Song} from '@/lib/composer';
+import {track} from '@/lib/shipsite-events';
 import type {UiStrings} from '@/lib/ui-strings';
 type Source={song:Song;name:string;duration:number};
 type Take={song:Song;url:string;part:string};
@@ -112,7 +113,7 @@ export default function Editor({t}:{t:UiStrings}){
  {take&&<div className="ss-repel"><span>{t.original} {fmt(keep?source.duration:point)}</span><strong className="added">{t.added} +{fmt(frames/rate)}</strong></div>}
  {!busy&&<><div className="transport"><button className="ss-secondary" aria-pressed={playing} data-playing={playing} onClick={()=>toggle()}>{playing?t.pause:take?t.resume:t.play}</button>{take&&<button className="ss-secondary" onClick={()=>toggle(true)}>{joining&&playing?t.pauseJoin:t.join}</button>}<output>{fmt(time)} / {fmt(duration)}</output></div>
  <input type="range" min={0} max={duration} step="any" aria-label={t.seek} value={time} onChange={e=>{const v=Number(e.target.value);seek(v);if(current.current)listen(v,joining)}}/></>}
- {take&&<><div className="save"><a className="ss-primary" href={take.url} download={source.name.replace(/\.[^.]+$/,'')+'-extended.wav'}>{t.save}</a><a href={take.part} download="added.wav">{t.section}</a></div><button className="link" onClick={reset}>{t.edit}</button></>}
+ {take&&<><div className="save"><a className="ss-primary" href={take.url} onClick={()=>track('export',{format:'wav',variant:'full'})} download={source.name.replace(/\.[^.]+$/,'')+'-extended.wav'}>{t.save}</a><a href={take.part} onClick={()=>track('export',{format:'wav',variant:'section'})} download="added.wav">{t.section}</a></div><button className="link" onClick={reset}>{t.edit}</button></>}
  </div></>}
  {error&&<p role="alert">{t[error]}</p>}
  {busy&&<><div className="ss-repel" role="status">{stage} {progress}%<button className="link" onClick={reset}>{t.cancel}</button></div><progress aria-label={stage} max={100} value={progress}/></>}
