@@ -2,9 +2,9 @@
 import {useState,useRef,useMemo,useEffect} from 'react';
 import {Dropzone,ToolFrame,PrimaryAction} from '@/components/Layout';
 import {compose,insert,wave,type Song} from '@/lib/composer';
-import {track} from '@/lib/shipsite-events';
+
 import type {UiStrings} from '@/lib/ui-strings';
-type Source={song:Song;name:string;duration:number};
+type Source={sample:boolean;song:Song;name:string;duration:number};
 type Take={song:Song;url:string;part:string};
 const fmt=(v:number)=>Number(v.toFixed(3))+' s';
 function Waveform({song,point,take,time,keep}:{song:Song;point:number;take?:Take;time:number;keep:boolean}){
@@ -40,7 +40,7 @@ export default function Editor({t}:{t:UiStrings}){
  async function load(f?:File,sample=false){if((!f&&!sample)||busy||reading)return;reset();const id=job.current;setSource(undefined);read(true);
  try{if(sample)f=new File([await (await fetch('/carefree.wav')).blob()],t.sampleTitle,{type:'audio/wav'});if(!f||!(/\.(mp3|wav)$/i.test(f.name)))throw Error();const context=new OfflineAudioContext(2,1,44100);const bytes=await f.arrayBuffer();
  const decoded=await context.decodeAudioData(bytes);if(id!==job.current)return;
- const song={rate:decoded.sampleRate,channels:Array.from({length:decoded.numberOfChannels},(_,i)=>decoded.getChannelData(i))};setPoint(prev=>prev||String(+decoded.duration.toFixed(6)));setTotal(prev=>prev||String(+(decoded.duration+6).toFixed(6)));setSource({name:f.name,duration:decoded.duration,song});variation.current=0;
+ const song={rate:decoded.sampleRate,channels:Array.from({length:decoded.numberOfChannels},(_,i)=>decoded.getChannelData(i))};setPoint(prev=>sample?String(+decoded.duration.toFixed(6)):prev||String(+decoded.duration.toFixed(6)));setTotal(prev=>sample?String(+(decoded.duration+6).toFixed(6)):prev||String(+(decoded.duration+6).toFixed(6)));setSource({sample,name:f.name,duration:decoded.duration,song});variation.current=0;
  }catch{if(id===job.current)fail('bad')}finally{if(id===job.current)read(false)}}
  async function start(){if(busy||reading)return;if(!source){file.current?.click();return}if(invalid){fail(invalid);return}reset();const id=job.current;mark(1);const results:Take[]=[];
  try{await new Promise(r=>setTimeout(r,40));for(let i=0;i<2;i++){
@@ -99,11 +99,11 @@ export default function Editor({t}:{t:UiStrings}){
  const settings=<div className="timings"><label>{t.mode}<select disabled={busy} data-tool-input="mode" value={mode} onChange={e=>{setMode(e.target.value);fail('')}}><option value="new">{t.fresh}</option><option value="insert">{t.insert}</option></select></label>
  <label>{t.from}<input disabled={busy} type="number" step="any" data-tool-input="point" value={startText} onChange={e=>{setPoint(e.target.value);fail('')}}/></label>
  <label>{t.total}<input disabled={busy} type="number" step="any" data-tool-input="total" value={total} onChange={e=>{setTotal(e.target.value);fail('')}}/></label></div>;
- return <div data-capability="extend" data-operation="extend" data-state={state} data-error={error||undefined} data-tool-id="extend">
+ return <div data-capability="extend" data-shipsite-manual-tasks="" data-shipsite-sample={source?.sample ? "" : undefined} data-operation="extend" data-state={state} data-error={error||undefined} data-tool-id="extend">
  <ToolFrame id="extend" label={t.generate} state={state} error={error||undefined} input={<div className="studio">
  <input ref={file} id="track-file" type="file" data-tool-input="source" aria-label={t.choose} hidden accept="audio/wav,audio/mpeg,.wav,.mp3" onChange={e=>{void load(e.target.files?.[0]);e.target.value=''}}/>
  {!source?<><div onDragOver={e=>{e.preventDefault();drag(true)}} onDragLeave={()=>drag(false)} onDrop={e=>{e.preventDefault();drag(false);void load(e.dataTransfer.files[0])}} onClick={change}><Dropzone className="empty" over={over}><svg width="88" height="68" viewBox="0 0 80 64" stroke="#301524" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" fill="none" aria-hidden="true"><path d="M8 30v12m10-22v24m10-16v8M40 42V6L29 17M40 6l11 11M10 52v5h60v-5"/><path stroke="#a00040" d="M52 28v8m10-16v24m10-14v12"/></svg><label htmlFor="track-file" onClick={e=>e.stopPropagation()}><strong>{t.drop}</strong></label><button type="button" className="ss-primary" aria-controls="track-file" data-primary-upload="" disabled={reading} onClick={e=>{e.stopPropagation();change()}}>{reading?t.reading:error?t.another:t.choose}</button></Dropzone></div><button data-shipsite-example="" className="link sample" disabled={reading} onClick={()=>load(undefined,true)}>{t.sample}</button><details className="setup"><summary>{t.options}</summary>{settings}</details></>:<>
- <div className="ss-repel"><b>{source.name}</b><button className="link" disabled={busy} onClick={()=>{reset();setPoint('');setTotal('');setSource(undefined)}}>{t.clear}</button></div>
+ <div className="ss-repel"><b>{source.sample && "Example · "}{source.name}</b><button className="link" disabled={busy} onClick={()=>{reset();setPoint('');setTotal('');setSource(undefined)}}>{t.clear}</button></div>
  {!take&&settings}
  {!take&&<div className="ss-repel"><span>{keep?t.keep:t.replace}</span>{!invalid&&<strong>{t.added} +{fmt(frames/rate)}</strong>}</div>}
  <div className="studio" data-tool-output={take?'':undefined}>
@@ -113,7 +113,7 @@ export default function Editor({t}:{t:UiStrings}){
  {take&&<div className="ss-repel"><span>{t.original} {fmt(keep?source.duration:point)}</span><strong className="added">{t.added} +{fmt(frames/rate)}</strong></div>}
  {!busy&&<><div className="transport"><button className="ss-secondary" aria-pressed={playing} data-playing={playing} onClick={()=>toggle()}>{playing?t.pause:take?t.resume:t.play}</button>{take&&<button className="ss-secondary" onClick={()=>toggle(true)}>{joining&&playing?t.pauseJoin:t.join}</button>}<output>{fmt(time)} / {fmt(duration)}</output></div>
  <input type="range" min={0} max={duration} step="any" aria-label={t.seek} value={time} onChange={e=>{const v=Number(e.target.value);seek(v);if(current.current)listen(v,joining)}}/></>}
- {take&&<><div className="save"><a className="ss-primary" href={take.url} onClick={()=>track('export',{format:'wav',variant:'full'})} download={source.name.replace(/\.[^.]+$/,'')+'-extended.wav'}>{t.save}</a><a href={take.part} onClick={()=>track('export',{format:'wav',variant:'section'})} download="added.wav">{t.section}</a></div><button className="link" onClick={reset}>{t.edit}</button></>}
+ {take&&<><div className="save"><a className="ss-primary" href={take.url} data-shipsite-export="wav" download={source.name.replace(/\.[^.]+$/,'')+'-extended.wav'}>{t.save}</a><a href={take.part} data-shipsite-export="wav" download="added.wav">{t.section}</a></div><button className="link" onClick={reset}>{t.edit}</button> <small><a href="/contact/">Share feedback</a> (optional). We won’t publish it without your explicit permission.</small></>}
  </div></>}
  {error&&<p role="alert">{t[error]}</p>}
  {busy&&<><div className="ss-repel" role="status">{stage} {progress}%<button className="link" onClick={reset}>{t.cancel}</button></div><progress aria-label={stage} max={100} value={progress}/></>}
