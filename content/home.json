@@ -42,7 +42,7 @@
     {
       "id": "keep-original-ending",
       "title": "Keep the original ending",
-      "body": "To extend an audio track without replacing its ending, use the same 24-second sample and choose Original Track Extension. Set Start to 12 and Target total to 30, then choose Generate two edits. Six seconds from your recording fill 0:12–0:18. The original last 12 seconds resume at 0:18 and finish at 0:30. Use Play join to preview the transition, then choose Export selected WAV for the full track."
+      "body": "To extend an audio track without replacing its ending, use the same 24-second sample and choose Original Track Extension. Keep the same 30-second target, move Start to 12 and regenerate. Six seconds from your recording fill 0:12–0:18. The original last 12 seconds resume at 0:18 and finish at 0:30. Use Play join to preview the transition, then choose Export selected WAV for the full track."
     },
     {
       "id": "formats-and-limits",
