@@ -42,7 +42,7 @@
       "copyContractRef": "copy:311af50bd093c38f5cce534670f554de8a3340090e717390ccc83986ce514079",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-16"
+      "lastModified": "2026-12-17"
     },
     {
       "path": "/pricing/",
@@ -870,6 +870,7 @@
     }
   ],
   "footerNote": "AI Music Extender is independently run by its owner.",
+  "attribution": false,
   "freeFirstLaunch": {
     "reason": "no_domain",
     "deferred": [
@@ -879,5 +880,6 @@
   },
   "analyticsTags": {
     "ga4": "G-ZP3N796EP1"
-  }
+  },
+  "googleSiteVerification": "AI1pGyVNrRmTZBnYiQG5y2mmeRRCSYkrQaky5dcFK5s"
 }

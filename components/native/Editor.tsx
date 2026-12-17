@@ -2,9 +2,9 @@
 import {useState,useRef,useMemo,useEffect} from 'react';
 import {Dropzone,ToolFrame,PrimaryAction} from '@/components/Layout';
 import {compose,insert,wave,type Song} from '@/lib/composer';
-import {track} from '@/lib/shipsite-events';
+
 import type {UiStrings} from '@/lib/ui-strings';
-type Source={song:Song;name:string;duration:number};
+type Source={sample:boolean;song:Song;name:string;duration:number};
 type Take={song:Song;url:string;part:string};
 const fmt=(v:number)=>Number(v.toFixed(3))+' s';
 function Waveform({song,point,take,time,keep}:{song:Song;point:number;take?:Take;time:number;keep:boolean}){
@@ -13,7 +13,7 @@ function Waveform({song,point,take,time,keep}:{song:Song;point:number;take?:Take
  const levels=Array.from({length:230},(_,i)=>{let peak=0;for(let j=Math.floor(i*n/230);j<(i+1)*n/230;j+=Math.max(1,Math.floor(n/230/320))){const v=!b||j<cut?a[j]:j<cut+b.length?b[j-cut]:a[j-b.length];peak=Math.max(peak,Math.abs(v||0))}return peak});
  return {levels,scale:110/Math.max(.01,...levels),n,x:920*cut/n,end:920*(cut+(b?.length||0))/n};
  },[song,take,point,keep]);
- return <svg className="wave" aria-hidden="true" viewBox="0 0 920 128" preserveAspectRatio="none">{take&&<rect x={bars.x} width={bars.end-bars.x} height={128} fill="#ffacc3"/>}{bars.levels.map((p,i)=>{const h=Math.max(4,p*bars.scale);return <rect key={i} x={4*i} y={64-h/2} width={2.9} height={h} rx={1.4} fill={4*i<bars.x?'#301524':take&&4*i<bars.end?'#a00040':keep?'#301524':'#987481'}/>})}<path d={`M${bars.x} 0v128`} stroke="#a00040" strokeWidth="4"/>{time>0&&<path d={`M${920*time*song.rate/bars.n} 0v128`} stroke="white" strokeWidth="5"/>}</svg>
+ return <svg className="wave" aria-hidden="true" viewBox="0 0 920 128" preserveAspectRatio="none">{take&&<rect x={bars.x} width={bars.end-bars.x} height={128} fill="#21483e"/>}{bars.levels.map((p,i)=>{const h=Math.max(4,p*bars.scale);return <rect key={i} x={4*i} y={64-h/2} width={2.9} height={h} rx={1.4} fill={4*i<bars.x?'#dae5e2':take&&4*i<bars.end?'#78f1be':keep?'#dae5e2':'#838e8a'}/>})}<path d={`M${bars.x} 0v128`} stroke="#78f1be" strokeWidth="4"/>{time>0&&<path d={`M${920*time*song.rate/bars.n} 0v128`} stroke="white" strokeWidth="5"/>}</svg>
 }
 export default function Editor({t}:{t:UiStrings}){
  const file=useRef<HTMLInputElement>(null),job=useRef(0),variation=useRef(0);
@@ -40,7 +40,7 @@ export default function Editor({t}:{t:UiStrings}){
  async function load(f?:File,sample=false){if((!f&&!sample)||busy||reading)return;reset();const id=job.current;setSource(undefined);read(true);
  try{if(sample)f=new File([await (await fetch('/carefree.wav')).blob()],t.sampleTitle,{type:'audio/wav'});if(!f||!(/\.(mp3|wav)$/i.test(f.name)))throw Error();const context=new OfflineAudioContext(2,1,44100);const bytes=await f.arrayBuffer();
  const decoded=await context.decodeAudioData(bytes);if(id!==job.current)return;
- const song={rate:decoded.sampleRate,channels:Array.from({length:decoded.numberOfChannels},(_,i)=>decoded.getChannelData(i))};setPoint(prev=>prev||String(+decoded.duration.toFixed(6)));setTotal(prev=>prev||String(+(decoded.duration+6).toFixed(6)));setSource({name:f.name,duration:decoded.duration,song});variation.current=0;
+ const song={rate:decoded.sampleRate,channels:Array.from({length:decoded.numberOfChannels},(_,i)=>decoded.getChannelData(i))};setPoint(prev=>sample?String(+decoded.duration.toFixed(6)):prev||String(+decoded.duration.toFixed(6)));setTotal(prev=>sample?String(+(decoded.duration+6).toFixed(6)):prev||String(+(decoded.duration+6).toFixed(6)));setSource({sample,name:f.name,duration:decoded.duration,song});variation.current=0;
  }catch{if(id===job.current)fail('bad')}finally{if(id===job.current)read(false)}}
  async function start(){if(busy||reading)return;if(!source){file.current?.click();return}if(invalid){fail(invalid);return}reset();const id=job.current;mark(1);const results:Take[]=[];
  try{await new Promise(r=>setTimeout(r,40));for(let i=0;i<2;i++){
@@ -99,11 +99,11 @@ export default function Editor({t}:{t:UiStrings}){
  const settings=<div className="timings"><label>{t.mode}<select disabled={busy} data-tool-input="mode" value={mode} onChange={e=>{setMode(e.target.value);fail('')}}><option value="new">{t.fresh}</option><option value="insert">{t.insert}</option></select></label>
  <label>{t.from}<input disabled={busy} type="number" step="any" data-tool-input="point" value={startText} onChange={e=>{setPoint(e.target.value);fail('')}}/></label>
  <label>{t.total}<input disabled={busy} type="number" step="any" data-tool-input="total" value={total} onChange={e=>{setTotal(e.target.value);fail('')}}/></label></div>;
- return <div data-capability="extend" data-operation="extend" data-state={state} data-error={error||undefined} data-tool-id="extend">
+ return <div data-capability="extend" data-shipsite-manual-tasks="" data-shipsite-sample={source?.sample ? "" : undefined} data-operation="extend" data-state={state} data-error={error||undefined} data-tool-id="extend">
  <ToolFrame id="extend" label={t.generate} state={state} error={error||undefined} input={<div className="studio">
  <input ref={file} id="track-file" type="file" data-tool-input="source" aria-label={t.choose} hidden accept="audio/wav,audio/mpeg,.wav,.mp3" onChange={e=>{void load(e.target.files?.[0]);e.target.value=''}}/>
- {!source?<><div onDragOver={e=>{e.preventDefault();drag(true)}} onDragLeave={()=>drag(false)} onDrop={e=>{e.preventDefault();drag(false);void load(e.dataTransfer.files[0])}} onClick={change}><Dropzone className="empty" over={over}><svg width="88" height="68" viewBox="0 0 80 64" stroke="#301524" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" fill="none" aria-hidden="true"><path d="M8 30v12m10-22v24m10-16v8M40 42V6L29 17M40 6l11 11M10 52v5h60v-5"/><path stroke="#a00040" d="M52 28v8m10-16v24m10-14v12"/></svg><label htmlFor="track-file" onClick={e=>e.stopPropagation()}><strong>{t.drop}</strong></label><button type="button" className="ss-primary" aria-controls="track-file" data-primary-upload="" disabled={reading} onClick={e=>{e.stopPropagation();change()}}>{reading?t.reading:error?t.another:t.choose}</button></Dropzone></div><button data-shipsite-example="" className="link sample" disabled={reading} onClick={()=>load(undefined,true)}>{t.sample}</button><details className="setup"><summary>{t.options}</summary>{settings}</details></>:<>
- <div className="ss-repel"><b>{source.name}</b><button className="link" disabled={busy} onClick={()=>{reset();setPoint('');setTotal('');setSource(undefined)}}>{t.clear}</button></div>
+ {!source?<><div onDragOver={e=>{e.preventDefault();drag(true)}} onDragLeave={()=>drag(false)} onDrop={e=>{e.preventDefault();drag(false);void load(e.dataTransfer.files[0])}} onClick={change}><Dropzone className="empty" over={over}><div className="score" aria-hidden="true"><div className="ss-repel"><span>Original</span><span>+ Extension</span></div><svg viewBox="0 0 900 106" preserveAspectRatio="none">{Array.from({length:180},(_,i)=>{const h=5+(48+36*Math.sin(i*.137)**2)*(.24+.76*Math.cos(i*1.21)**2)*(.3+.7*Math.sin(i*.072)**2);return <rect key={i} x={5*i} y={53-h/2} width="3" height={h} rx="1.5" fill={i<120?'#dbe3df':'#78f1be'}/>})}<path d="M599 0v106" stroke="#78f1be" strokeDasharray="3 3"/></svg></div><label htmlFor="track-file" onClick={e=>e.stopPropagation()}><strong>{t.drop}</strong></label><div className="pickers"><button type="button" className="ss-primary" aria-controls="track-file" data-primary-upload="" disabled={reading} onClick={e=>{e.stopPropagation();change()}}><Glyph type="upload"/>{reading?t.reading:error?t.another:t.choose}</button><button data-shipsite-example="" className="ss-secondary sample" disabled={reading} onClick={e=>{e.stopPropagation();load(undefined,true)}}><Glyph type="music"/>{t.sample}</button></div></Dropzone></div><details className="setup"><summary>{t.options}</summary>{settings}</details></>:<>
+ <div className="ss-repel"><b>{source.sample && "Example · "}{source.name}</b><button className="link" disabled={busy} onClick={()=>{reset();setPoint('');setTotal('');setSource(undefined)}}>{t.clear}</button></div>
  {!take&&settings}
  {!take&&<div className="ss-repel"><span>{keep?t.keep:t.replace}</span>{!invalid&&<strong>{t.added} +{fmt(frames/rate)}</strong>}</div>}
  <div className="studio" data-tool-output={take?'':undefined}>
@@ -111,12 +111,17 @@ export default function Editor({t}:{t:UiStrings}){
  <Waveform song={source.song} point={point} take={take} time={time} keep={keep}/>
 
  {take&&<div className="ss-repel"><span>{t.original} {fmt(keep?source.duration:point)}</span><strong className="added">{t.added} +{fmt(frames/rate)}</strong></div>}
- {!busy&&<><div className="transport"><button className="ss-secondary" aria-pressed={playing} data-playing={playing} onClick={()=>toggle()}>{playing?t.pause:take?t.resume:t.play}</button>{take&&<button className="ss-secondary" onClick={()=>toggle(true)}>{joining&&playing?t.pauseJoin:t.join}</button>}<output>{fmt(time)} / {fmt(duration)}</output></div>
+ {!busy&&<><div className="transport"><button className="ss-secondary" aria-pressed={playing} data-playing={playing} onClick={()=>toggle()}><Glyph type={playing?"pause":"play"}/>{playing?t.pause:take?t.resume:t.play}</button>{take&&<button className="ss-secondary" onClick={()=>toggle(true)}>{joining&&playing?t.pauseJoin:t.join}</button>}<output>{fmt(time)} / {fmt(duration)}</output></div>
  <input type="range" min={0} max={duration} step="any" aria-label={t.seek} value={time} onChange={e=>{const v=Number(e.target.value);seek(v);if(current.current)listen(v,joining)}}/></>}
- {take&&<><div className="save"><a className="ss-primary" href={take.url} onClick={()=>track('export',{format:'wav',variant:'full'})} download={source.name.replace(/\.[^.]+$/,'')+'-extended.wav'}>{t.save}</a><a href={take.part} onClick={()=>track('export',{format:'wav',variant:'section'})} download="added.wav">{t.section}</a></div><button className="link" onClick={reset}>{t.edit}</button></>}
+ {take&&<><div className="save"><a className="ss-primary" href={take.url} data-shipsite-export="wav" download={source.name.replace(/\.[^.]+$/,'')+'-extended.wav'}><Glyph type="download"/>{t.save}</a><a href={take.part} data-shipsite-export="wav" download="added.wav">{t.section}</a></div><button className="link" onClick={reset}>{t.edit}</button> <small><a href="/contact/">Share feedback</a> (optional). We won’t publish it without your explicit permission.</small></>}
  </div></>}
  {error&&<p role="alert">{t[error]}</p>}
  {busy&&<><div className="ss-repel" role="status">{stage} {progress}%<button className="link" onClick={reset}>{t.cancel}</button></div><progress aria-label={stage} max={100} value={progress}/></>}
- {!take&&<PrimaryAction data-jtbd-action="" data-tool-primary="" data-tool-run="" aria-disabled={!source||busy||!!invalid} onClick={start}>{busy?t.work:!source?t.add:invalid?t.fix:error?t.retry:t.generate}</PrimaryAction>}
+ {source&&!take&&<PrimaryAction data-jtbd-action="" data-tool-primary="" data-tool-run="" aria-disabled={!source||busy||!!invalid} onClick={start}>{busy?t.work:!source?t.add:invalid?t.fix:error?t.retry:t.generate}</PrimaryAction>}
  </div>}/></div>
+}
+
+function Glyph({type}:{type:'upload'|'download'|'music'|'play'|'pause'}){
+ const paths={upload:'M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5',download:'M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4',music:'M8 17V6l12-3v11M8 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0M20 14a3 3 0 1 1-6 0 3 3 0 1 1 6 0',play:'M6 3v18l14-9Z',pause:'M8 4v16M16 4v16'};
+ return <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={paths[type]}/></svg>
 }
