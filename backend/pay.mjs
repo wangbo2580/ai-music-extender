@@ -20,14 +20,18 @@ async function products(env, s) {
   for (const tier of ['single', 'credits']) {
     if (out[tier]) continue;
     try {
-      const tag = JSON.stringify({ shipsite_project_id: s.projectId, shipsite_tier_id: tier });
-      const list = await s.client.products.list({ limit: 100 });
-      const hit = (list?.products || list?.data || []).find((p) => p?.metadata && JSON.stringify(p.metadata).includes(`shipsite_tier_id`) && JSON.stringify(p.metadata).includes(tier));
-      if (hit) out[tier] = hit.id;
-      else {
-        const made = await s.client.products.create({ name: CATALOG[tier].name, price: CATALOG[tier].amount, currency: 'USD', type: 'onetime', metadata: JSON.parse(tag) });
-        out[tier] = made?.id || made?.product?.id || '';
-      }
+      const found = await listProducts(s.client, env.WAFFO_STORE_ID);
+      const hit = found.find((p) => p?.metadata && p.metadata.shipsite_project_id === s.projectId && p.metadata.shipsite_tier_id === tier);
+      if (hit) { out[tier] = hit.id; continue; }
+      const made = await s.client.onetimeProducts.create({
+        storeId: env.WAFFO_STORE_ID,
+        name: CATALOG[tier].name,
+        prices: { USD: { amount: CATALOG[tier].amount.toFixed(2), taxCategory: 'digital_goods' } },
+        metadata: { shipsite_project_id: s.projectId, shipsite_tier_id: tier },
+      });
+      const prod = made?.product;
+      if (prod?.id && prod?.status !== 'published') { try { await s.client.onetimeProducts.publish({ id: prod.id }); } catch (e) { console.error('product_publish_failed', tier, e?.message || e); } }
+      out[tier] = prod?.id || '';
     } catch (e) { console.error('product_lookup_failed', tier, e?.message || e); }
   }
   return out;
@@ -78,17 +82,17 @@ export async function payRoute(request, env, ctx, path, url, json, user) {
     ctx.waitUntil((async () => {
       try {
         const providerOrderId = d.orderId || d.order?.id || d.id || null;
-        const byProvider = providerOrderId ? await env.DB.prepare('SELECT id FROM shipsite_orders WHERE provider_order_id = ?').bind(String(providerOrderId)).first() : null;
-        const o = byProvider || (d.sessionId ? await env.DB.prepare('SELECT id FROM shipsite_orders WHERE provider_checkout_id = ?').bind(String(d.sessionId)).first() : null) || (d.orderMerchantExternalId ? { id: String(d.orderMerchantExternalId) } : null);
+        const byProvider = providerOrderId ? await env.DB.prepare('SELECT id, plan, amount_usd FROM shipsite_orders WHERE provider_order_id = ?').bind(String(providerOrderId)).first() : null;
+        const o = byProvider || (d.sessionId ? await env.DB.prepare('SELECT id, plan, amount_usd FROM shipsite_orders WHERE provider_checkout_id = ?').bind(String(d.sessionId)).first() : null) || (d.orderMerchantExternalId ? { id: String(d.orderMerchantExternalId) } : null);
         if (!o) return;
         if (type === 'order.completed' || type === 'checkout.completed') {
           if (type === 'checkout.completed' && d.status !== 'completed') return;
           await grantOrder(env, o.id, providerOrderId, event.mode || s.mode, event.storeId);
-          await env.DB.prepare('INSERT INTO shipsite_events(id,name,path,props,occurred_at,sid) VALUES (?,?,?,?,?,?)').bind(id('evt_'), 'purchase', '/pricing/', JSON.stringify({ plan: null, amount_usd: null, mode: event.mode || s.mode }), now(), '').run().catch(() => {});
+          await env.DB.prepare('INSERT INTO shipsite_events(id,name,path,props,occurred_at,sid) VALUES (?,?,?,?,?,?)').bind(id('evt_'), 'purchase', '/pricing/', JSON.stringify({ plan: o.plan || null, amount_usd: typeof o.amount_usd === 'number' ? o.amount_usd : null, mode: event.mode || s.mode }), now(), '').run().catch(() => {});
         } else if (type === 'refund.succeeded') {
           await env.DB.prepare("UPDATE shipsite_entitlements SET uses_left=0 WHERE order_id=?").bind(o.id).run();
           await env.DB.prepare("UPDATE shipsite_orders SET status='refunded' WHERE id=?").bind(o.id).run();
-          await env.DB.prepare('INSERT INTO shipsite_events(id,name,path,props,occurred_at,sid) VALUES (?,?,?,?,?,?)').bind(id('evt_'), 'refund', '/refund/', JSON.stringify({ mode: event.mode || s.mode }), now(), '').run().catch(() => {});
+          await env.DB.prepare('INSERT INTO shipsite_events(id,name,path,props,occurred_at,sid) VALUES (?,?,?,?,?,?)').bind(id('evt_'), 'refund', '/refund/', JSON.stringify({ plan: o.plan || null, amount_usd: typeof o.amount_usd === 'number' ? o.amount_usd : null, mode: event.mode || s.mode }), now(), '').run().catch(() => {});
         }
       } catch (e) { console.error('webhook_failed', e?.message || e); }
     })());
@@ -96,10 +100,17 @@ export async function payRoute(request, env, ctx, path, url, json, user) {
   }
 
   const me = await user();
+  if (path === '/api/pay/plan') {
+    return json(200, { signedIn: Boolean(me), plans: {
+      free: { price_usd: 0, continuation_seconds_per_edit: 15, variants_per_edit: 2 },
+      single: { price_usd: CATALOG.single.amount, advanced_edits: CATALOG.single.uses },
+      credits: { price_usd: CATALOG.credits.amount, continuation_edits: CATALOG.credits.uses, continuation_seconds_per_edit: 30 },
+    } });
+  }
   if (path === '/api/pay/status') {
-    if (!me) return json(401, { error: 'not_signed_in' });
     const prods = await products(env, s);
     const base = { keysBound: s.keysBound, ready: s.keysBound, mode: s.keysBound ? s.mode : 'setup', project: s.projectId, products: prods };
+    if (!me) return json(200, { ...base, status: 'none', plan: 'free' });
     let o = null;
     const wanted = url.searchParams.get('order');
     if (wanted && /^[A-Za-z0-9_\-]{6,64}$/.test(wanted)) o = await env.DB.prepare('SELECT * FROM shipsite_orders WHERE id=? AND user_sub=?').bind(wanted, me.sub).first();
@@ -110,7 +121,11 @@ export async function payRoute(request, env, ctx, path, url, json, user) {
     return json(200, { ...base, order: orderView(fresh), status: fresh.granted_at ? 'paid' : fresh.status, plan: fresh.granted_at ? fresh.plan : 'free' });
   }
   if (path === '/api/pay/portal') {
-    if (!me) return json(401, { error: 'not_signed_in' });
+    if (!me) {
+      const accept = request.headers.get('Accept') || '';
+      if (accept.includes('text/html') && !request.headers.has('x-requested-with')) return new Response(null, { status: 302, headers: { Location: '/api/auth/google/start?returnTo=' + encodeURIComponent('/api/pay/portal/'), 'Cache-Control': 'no-store' } });
+      return json(401, { error: 'not_signed_in' });
+    }
     const { results } = await env.DB.prepare('SELECT * FROM shipsite_orders WHERE user_sub=? ORDER BY created_at DESC LIMIT 50').bind(me.sub).all();
     return json(200, { orders: results.map(orderView), usage: await entitlement(env, me.sub), subscription: false, renewal: 'one-time, no renewal' });
   }
@@ -122,9 +137,10 @@ export async function payRoute(request, env, ctx, path, url, json, user) {
     return Response.redirect(new URL('/pricing/?order=' + order, url.origin), 303);
   }
   if (path === '/api/pay/checkout') {
-    if (!me) return json(401, { error: 'not_signed_in' });
     const plan = url.searchParams.get('plan');
     if (!CATALOG[plan]) return json(400, { error: 'unknown_plan' });
+    if (/bot|crawl|spider|slurp/i.test(request.headers.get('user-agent') || '')) return json(403, { error: 'forbidden_crawler' });
+    if (!me) return new Response(null, { status: 302, headers: { Location: '/api/auth/google/start?returnTo=' + encodeURIComponent('/api/pay/checkout?plan=' + plan), 'Cache-Control': 'no-store' } });
     if (!s.keysBound) return json(503, { error: 'payment_keys_missing' });
     const prods = await products(env, s);
     if (!prods[plan]) return json(503, { error: 'product_unavailable' });

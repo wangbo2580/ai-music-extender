@@ -63,7 +63,7 @@ enabled = true
 binding = "CF_VERSION_METADATA"
 
 [env.production.vars]
-NEXT_PUBLIC_SITE_URL = "https://prj-989b7fe3-b9d-ai-music-extend.shipsite-preview.dev"
+NEXT_PUBLIC_SITE_URL = "https://aimusicextender.tools"
 SHIPSITE_ENVIRONMENT = "production"
 SHIPSITE_PROJECT_ID = "prj_989b7fe3-b9d"
 WAFFO_STORE_ID = "STO_3np2ZLcR56tLdmZVJzJPxI"

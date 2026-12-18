@@ -2,7 +2,7 @@
   "title": "AI Music Extender Pricing",
   "description": "Compare basic editing, a single-track advanced edit, and continuation credits for additional instrumental takes.",
   "h1": "AI Music Extender Pricing",
-  "heroText": "Basic editing is free. Compare it with the planned one-time options for a single track or extra instrumental takes.",
+  "heroText": "Basic editing is free. Compare it with the one-time options for a single track or extra instrumental takes.",
   "ctas": [
     {
       "label": "Try basic editing",
@@ -14,7 +14,7 @@
     {
       "id": "plans",
       "title": "Editing plans",
-      "body": "Only the free editor is available today. The two paid options are planned as one-time purchases, not subscriptions.",
+      "body": "Basic editing is free. The two paid options are one-time purchases, not subscriptions.",
       "items": [
         {
           "title": "Free",
@@ -22,11 +22,15 @@
         },
         {
           "title": "Single-Track Advanced Edit",
-          "body": "$7.99 once. Zoom in and loop the join to hear small timing changes. Includes three edits of one track."
+          "body": "$7.99 once. Zoom in and loop the join to hear small timing changes. Includes three edits of one track.",
+          "tierId": "single",
+          "ctaLabel": "Get Single-Track Advanced Edit — $7.99"
         },
         {
           "title": "AI Continuation Credits",
-          "body": "$9.99 once. Try longer instrumental endings across different tracks. Includes ten uses with up to 30 seconds of new music per edit."
+          "body": "$9.99 once. Try longer instrumental endings across different tracks. Includes ten uses with up to 30 seconds of new music per edit.",
+          "tierId": "credits",
+          "ctaLabel": "Get AI Continuation Credits — $9.99"
         }
       ]
     },
@@ -35,8 +39,8 @@
       "title": "Try a 24-second track in a 30-second cut",
       "body": "In the [free editor](/#extend), choose Use sample audio for the 24-second excerpt of “Carefree”. Select AI Continuation, set Start to 24 and Target total to 30, then choose Generate two edits. Use Play join on Take A and Take B to compare the six new seconds. Export selected WAV gives you the full 30-second track. Only the six added seconds count toward the free 15-second limit.",
       "steps": [
-        {"title": "Listen more closely · Coming soon", "body": "Single-Track Advanced Edit would let you zoom in and loop the transition at 0:24 instead of replaying it by hand."},
-        {"title": "Write a longer ending · Coming soon", "body": "With AI Continuation Credits, keeping all 24 seconds and adding 30 more would give you a 54-second track."}
+        {"title": "Listen more closely · Single-Track Advanced Edit", "body": "Zoom in and loop the transition at 0:24 instead of replaying it by hand."},
+        {"title": "Write a longer ending · AI Continuation Credits", "body": "With AI Continuation Credits, keeping all 24 seconds and adding 30 more gives you a 54-second track."}
       ]
     },
     {
@@ -98,7 +102,7 @@
     {
       "id": "faq",
       "title": "Billing questions",
-      "body": "Here’s how the planned purchases will work when sales open."
+      "body": "Here’s how the one-time purchases work."
     }
   ],
   "faq": [
@@ -108,7 +112,7 @@
     },
     {
       "question": "Do I need an account?",
-      "answer": "You can generate, preview and download for free without an account. Purchases will require signing in to link the order to you. Hosted checkout will show applicable tax before payment."
+      "answer": "You can generate, preview and download for free without an account. Purchases require signing in to link the order to you. Hosted checkout shows applicable tax before payment."
     },
     {
       "question": "Do continuation credits expire?",
@@ -116,7 +120,7 @@
     },
     {
       "question": "What if a paid edit is not delivered?",
-      "answer": "The editor is free and checkout is not available. There is no payment to refund. See the [Refund Policy](/refund/)."
+      "answer": "A paid edit that is not delivered is refunded. See the [Refund Policy](/refund/) for the details."
     }
   ],
   "schema": {

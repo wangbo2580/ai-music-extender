@@ -713,9 +713,9 @@
       "From a local MP3 or WAV, make two previewable edits of the target duration by inserting source audio at the chosen point or replacing its suffix with new instrumental music, then export the chosen full WAV with retained samples unchanged."
     ],
     "requiresAuth": true,
-    "requiresBilling": false
+    "requiresBilling": true
   },
-  "publicSalesAllowed": false,
+  "publicSalesAllowed": true,
   "runtimePrivacy": {
     "analytics": "aggregate",
     "requiresConsent": false
@@ -872,12 +872,6 @@
   "footerNote": "AI Music Extender is independently run by its owner.",
   "attribution": false,
   "contactEmail": "hello@aimusicextender.tools",
-  "freeFirstLaunch": {
-    "reason": "accounts_missing",
-    "deferred": [
-      "google_sign_in"
-    ]
-  },
   "analyticsTags": {
     "ga4": "G-ZP3N796EP1",
     "clarity": "zur3t1eh9x",
