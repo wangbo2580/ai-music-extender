@@ -31,6 +31,15 @@
       ]
     },
     {
+      "id": "example",
+      "title": "Try a 24-second track in a 30-second cut",
+      "body": "In the [free editor](/#extend), choose Use sample audio for the 24-second excerpt of “Carefree”. Select AI Continuation, set Start to 24 and Target total to 30, then choose Generate two edits. Use Play join on Take A and Take B to compare the six new seconds. Export selected WAV gives you the full 30-second track. Only the six added seconds count toward the free 15-second limit.",
+      "steps": [
+        {"title": "Listen more closely · Coming soon", "body": "Single-Track Advanced Edit would let you zoom in and loop the transition at 0:24 instead of replaying it by hand."},
+        {"title": "Write a longer ending · Coming soon", "body": "With AI Continuation Credits, keeping all 24 seconds and adding 30 more would give you a 54-second track."}
+      ]
+    },
+    {
       "id": "comparison",
       "title": "Compare editing options",
       "body": "Count only the new passage toward the continuation limit, not the part of your recording you keep.",
