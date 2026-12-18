@@ -1,7 +1,23 @@
 const limits = new Map();
 function key(prefix){return prefix + crypto.randomUUID().replaceAll('-','').slice(0,16)}
 const reply = (status=200)=>Response.json({ok:status===200},{status});
-export async function api(request,env){
+import { authRoute, currentUser } from "./auth.mjs";
+import { payRoute } from "./pay.mjs";
+const signOrPay=(p)=>/^\/api\/(auth|pay)\//.test(p);
+export async function api(request,env,ctx){
+ const url0=new URL(request.url);
+ if(signOrPay(url0.pathname)){
+  const headers=new Headers({'Cache-Control':'private, no-store'});
+  if(url0.pathname==='/api/pay/webhook'&&request.method==='POST'){try{return await payRoute(request,env,ctx,url0.pathname,url0,(status=200,body={})=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}}),async()=>null);}catch(error){console.error('api_error',url0.pathname,error?.message||error);return Response.json({error:'internal_error'},{status:500});}}
+  const json=(status=200,body={})=>new Response(JSON.stringify(body),{status,headers:new Headers([...headers,['Content-Type','application/json']])});
+  const allowed=request.method==='GET'||request.method==='POST'||request.method==='HEAD';
+  if(!allowed)return json(405,{error:'method_not_allowed'});
+  if(request.method==='POST'&&request.headers.has('Origin')&&request.headers.get('Origin')!==url0.origin&&url0.pathname!=='/api/pay/webhook')return json(403,{error:'forbidden_origin'});
+  try{
+   if(url0.pathname.startsWith('/api/auth/'))return await authRoute(request,env,ctx,url0.pathname,url0,json);
+   return await payRoute(request,env,ctx,url0.pathname,url0,json,()=>currentUser(request,env));
+  }catch(error){console.error('api_error',url0.pathname,error?.message||error);return json(500,{error:'internal_error'});}
+ }
  const url=new URL(request.url), contact=url.pathname==='/api/_site/contact';
  if (!contact && url.pathname!=='/api/_site/events')return reply(404);
  if(request.method!=='POST')return reply(405);
