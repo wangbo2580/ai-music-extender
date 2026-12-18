@@ -1,5 +1,7 @@
 "use client";
 
+import { siteTrack } from "@/lib/site-track";
+
 // The paywall moments' standard cards (Shipsite's starter; the site's engineer owns the file once it is in the tree).
 // Owner, 2026-12-04 (conversion system, layer 3): sites stop hand-building paywalls; each moment shows one offer from
 // these components, painted with the site's own tokens (the CSS variables its globals.css defines: --accent,
@@ -220,7 +222,7 @@ function Title({ level, id, children }: { level: HeadingLevel; id: string; child
 function Checkout({ moment, offer, marks }: { moment: PaywallMoment; offer: PaywallOffer; marks: Marks }) {
   return (
     <>
-      <a href={offer.href} rel="nofollow" {...ctaMarks(moment, offer, marks)} style={look.button}>{offer.button}</a>
+      <a href={offer.href} rel="nofollow" {...ctaMarks(moment, offer, marks)} style={look.button} onClick={() => siteTrack("cta_click", { plan: offer.tierId, moment })}>{offer.button}</a>
       {offer.terms ? <p style={look.terms}>{offer.terms}</p> : null}
     </>
   );

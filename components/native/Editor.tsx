@@ -2,6 +2,7 @@
 import {useState,useRef,useMemo,useEffect} from 'react';
 import {Dropzone,ToolFrame,PrimaryAction} from '@/components/Layout';
 import {compose,insert,wave,type Song} from '@/lib/composer';
+import {siteTrack} from '@/lib/site-track';
 
 import type {UiStrings} from '@/lib/ui-strings';
 type Source={sample:boolean;song:Song;name:string;duration:number};
@@ -113,7 +114,7 @@ export default function Editor({t}:{t:UiStrings}){
  {take&&<div className="ss-repel"><span>{t.original} {fmt(keep?source.duration:point)}</span><strong className="added">{t.added} +{fmt(frames/rate)}</strong></div>}
  {!busy&&<><div className="transport"><button className="ss-secondary" aria-pressed={playing} data-playing={playing} onClick={()=>toggle()}><Glyph type={playing?"pause":"play"}/>{playing?t.pause:take?t.resume:t.play}</button>{take&&<button className="ss-secondary" onClick={()=>toggle(true)}>{joining&&playing?t.pauseJoin:t.join}</button>}<output>{fmt(time)} / {fmt(duration)}</output></div>
  <input type="range" min={0} max={duration} step="any" aria-label={t.seek} value={time} onChange={e=>{const v=Number(e.target.value);seek(v);if(current.current)listen(v,joining)}}/></>}
- {take&&<><div className="save"><a className="ss-primary" href={take.url} data-shipsite-export="wav" download={source.name.replace(/\.[^.]+$/,'')+'-extended.wav'}><Glyph type="download"/>{t.save}</a><a href={take.part} data-shipsite-export="wav" download="added.wav">{t.section}</a></div><button className="link" onClick={reset}>{t.edit}</button> <small><a href="/contact/">Share feedback</a> (optional). We won’t publish it without your explicit permission.</small></>}
+ {take&&<><div className="save"><a className="ss-primary" href={take.url} data-shipsite-export="wav" download={source.name.replace(/\.[^.]+$/,'')+'-extended.wav'} onClick={()=>siteTrack('export',{format:'wav'})}><Glyph type="download"/>{t.save}</a><a href={take.part} data-shipsite-export="wav" download="added.wav" onClick={()=>siteTrack('export',{format:'wav'})}>{t.section}</a></div><button className="link" onClick={reset}>{t.edit}</button> <small><a href="/contact/">Share feedback</a> (optional). We won’t publish it without your explicit permission.</small></>}
  </div></>}
  {error&&<p role="alert">{t[error]}</p>}
  {busy&&<><div className="ss-repel" role="status">{stage} {progress}%<button className="link" onClick={reset}>{t.cancel}</button></div><progress aria-label={stage} max={100} value={progress}/></>}
