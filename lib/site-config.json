@@ -871,6 +871,7 @@
   ],
   "footerNote": "AI Music Extender is independently run by its owner.",
   "attribution": false,
+  "contactEmail": "hello@aimusicextender.tools",
   "freeFirstLaunch": {
     "reason": "no_domain",
     "deferred": [
@@ -879,7 +880,8 @@
     ]
   },
   "analyticsTags": {
-    "ga4": "G-ZP3N796EP1"
+    "ga4": "G-ZP3N796EP1",
+    "clarity": "zur3t1eh9x"
   },
   "googleSiteVerification": "AI1pGyVNrRmTZBnYiQG5y2mmeRRCSYkrQaky5dcFK5s"
 }
