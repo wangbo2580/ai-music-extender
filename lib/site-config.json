@@ -881,7 +881,11 @@
   },
   "analyticsTags": {
     "ga4": "G-ZP3N796EP1",
-    "clarity": "zur3t1eh9x"
+    "clarity": "zur3t1eh9x",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "aimusicextender.tools"
+    }
   },
   "googleSiteVerification": "AI1pGyVNrRmTZBnYiQG5y2mmeRRCSYkrQaky5dcFK5s"
 }
