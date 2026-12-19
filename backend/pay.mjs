@@ -1,5 +1,6 @@
 // Waffo hosted checkout, webhook and status. Keys are read from env only (test keys on the preview).
 import { WaffoPancake, verifyWebhook } from '@waffo/pancake-ts';
+import { planAndUsage } from './auth.mjs';
 
 const CATALOG = { single: { amount: 7.99, uses: 3, name: 'Single-Track Advanced Edit' }, credits: { amount: 9.99, uses: 10, name: 'Continuation Credits Pack' } };
 const id = (p) => p + crypto.randomUUID().replaceAll('-', '').slice(0, 20);
@@ -101,7 +102,16 @@ export async function payRoute(request, env, ctx, path, url, json, user) {
 
   const me = await user();
   if (path === '/api/pay/plan') {
-    return json(200, { signedIn: Boolean(me), plans: {
+    // Every caller gets the limits of their own plan (free for a signed-out visitor),
+    // from the same numbers the Worker enforces (backend/auth.mjs planAndUsage).
+    const state = me ? await planAndUsage(env, me.sub) : { plan: 'free', usage: { single: 0, credits: 0, maxSeconds: 15 } };
+    return json(200, { signedIn: Boolean(me), plan: state.plan, usage: state.usage, limits: {
+      plan: state.plan,
+      continuation_seconds_per_edit: state.usage.maxSeconds,
+      variants_per_edit: 2,
+      advanced_edits_left: state.usage.single,
+      continuation_edits_left: state.usage.credits,
+    }, plans: {
       free: { price_usd: 0, continuation_seconds_per_edit: 15, variants_per_edit: 2 },
       single: { price_usd: CATALOG.single.amount, advanced_edits: CATALOG.single.uses },
       credits: { price_usd: CATALOG.credits.amount, continuation_edits: CATALOG.credits.uses, continuation_seconds_per_edit: 30 },

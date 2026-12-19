@@ -67,16 +67,24 @@
   ],
   "faq": [
     {
-      "question": "Where should I insert music under dialogue?",
-      "answer": "Try a gap between spoken lines. Inserting a passage shifts later cues, so check any beats timed to a cut after that point."
+      "answer": "Upload the song, set Start to the point where the longer version should keep playing, set Target total to the length you want, then choose Generate two edits. The AI Continuation mode writes new instrumental music that matches the rhythm and harmony of your recording, up to 15 seconds per edit.",
+      "question": "How do I make a song longer?"
     },
     {
-      "question": "How much new music can I add for free?",
-      "answer": "AI Continuation can write up to 15 seconds of new instrumental music per edit. That counts from Start, not from the original ending."
+      "answer": "Yes. This free AI song extender runs in your browser: no account, no sign-in, and you can preview two versions of the longer song before exporting the one you like as a WAV.",
+      "question": "Is there an AI song extender that works without signing up?"
     },
     {
-      "question": "What if neither take fits the cut?",
-      "answer": "Choose Edit extension and move Start to the end of a phrase rather than the middle of a note. Keep the same target total and generate again."
+      "answer": "Try a gap between spoken lines. Inserting a passage shifts later cues, so check any beats timed to a cut after that point.",
+      "question": "Where should I insert music under dialogue?"
+    },
+    {
+      "answer": "AI Continuation can write up to 15 seconds of new instrumental music per edit. That counts from Start, not from the original ending.",
+      "question": "How much new music can I add for free?"
+    },
+    {
+      "answer": "Choose Edit extension and move Start to the end of a phrase rather than the middle of a note. Keep the same target total and generate again.",
+      "question": "What if neither take fits the cut?"
     }
   ],
   "schema": {
