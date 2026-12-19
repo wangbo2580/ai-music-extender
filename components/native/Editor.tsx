@@ -3,6 +3,8 @@ import {useState,useRef,useMemo,useEffect} from 'react';
 import {Dropzone,ToolFrame,PrimaryAction} from '@/components/Layout';
 import {compose,insert,wave,type Song} from '@/lib/composer';
 import {siteTrack} from '@/lib/site-track';
+import {allowanceCopy,pricingContract} from '@/lib/ui-strings';
+import CheckoutLink from './CheckoutLink';
 
 import type {UiStrings} from '@/lib/ui-strings';
 type Source={sample:boolean;song:Song;name:string;duration:number};
@@ -16,9 +18,10 @@ function Waveform({song,point,take,time,keep}:{song:Song;point:number;take?:Take
  },[song,take,point,keep]);
  return <svg className="wave" aria-hidden="true" viewBox="0 0 920 128" preserveAspectRatio="none">{take&&<rect x={bars.x} width={bars.end-bars.x} height={128} fill="#21483e"/>}{bars.levels.map((p,i)=>{const h=Math.max(4,p*bars.scale);return <rect key={i} x={4*i} y={64-h/2} width={2.9} height={h} rx={1.4} fill={4*i<bars.x?'#dae5e2':take&&4*i<bars.end?'#78f1be':keep?'#dae5e2':'#838e8a'}/>})}<path d={`M${bars.x} 0v128`} stroke="#da0055" strokeWidth="4"/>{time>0&&<path d={`M${920*time*song.rate/bars.n} 0v128`} stroke="white" strokeWidth="5"/>}</svg>
 }
-export default function Editor({t}:{t:UiStrings}){
+export default function Editor({t,lang}:{t:UiStrings;lang?:string}){
  const file=useRef<HTMLInputElement>(null),job=useRef(0),variation=useRef(0);
- const [joining,setJoin]=useState(false);
+ const [joining,setJoin]=useState(false),[saving,save]=useState(false),[hint,showHint]=useState(false);
+ const allowance=allowanceCopy(t,lang||'en');
  const [over,drag]=useState(false),[source,setSource]=useState<Source>(),[takes,setTakes]=useState<Take[]>([]),[index,pick]=useState(0),[startText,setPoint]=useState(''),[total,setTotal]=useState(''),[mode,setMode]=useState('new'),[error,fail]=useState<''|'bad'|'quiet'|'fail'|'playback'|'range'|'longer'|'limit'>(''),[progress,mark]=useState(0),[reading,read]=useState(false),[playing,play]=useState(false),[time,seek]=useState(0);
  const take=takes[index],keep=mode==='insert',point=Number(startText),busy=progress>0,rate=source?.song.rate||44100,cut=Math.round(point*rate),frames=Math.round(Number(total)*rate)-(keep?source?.song.channels[0].length||0:cut),duration=take?Number(total):source?.duration||0;
  const invalid=!startText||point<0||cut>(source?.song.channels[0].length||0)||(!keep&&cut<1)?'range':frames<1?'longer':!keep&&frames>15*rate?'limit':'';
@@ -28,6 +31,7 @@ export default function Editor({t}:{t:UiStrings}){
  useEffect(()=>{cached.current=null},[source,take]);
  useEffect(()=>()=>{halt();void contextRef.current?.close()},[]);
  useEffect(()=>()=>{for(const x of takes){URL.revokeObjectURL(x.url);URL.revokeObjectURL(x.part)}},[takes]);
+ useEffect(()=>{const el=file.current;if(!el)return;const onCancel=()=>showHint(true);el.addEventListener('cancel',onCancel);return()=>el.removeEventListener('cancel',onCancel)},[source]);
  function halt(){
    const active=current.current;
    if(!active)return;
@@ -37,7 +41,7 @@ export default function Editor({t}:{t:UiStrings}){
    active.node.stop();active.node.disconnect();
  }
  function stop(){halt();play(false);seek(0)}
- function reset(){stop();fail('');setTakes([]);pick(0);mark(0);job.current++}
+ function reset(){stop();fail('');save(false);setTakes([]);pick(0);mark(0);job.current++}
  async function load(f?:File,sample=false){if((!f&&!sample)||busy||reading)return;reset();const id=job.current;setSource(undefined);read(true);
  try{if(sample)f=new File([await (await fetch('/carefree.wav')).blob()],t.sampleTitle,{type:'audio/wav'});if(!f||!(/\.(mp3|wav)$/i.test(f.name)))throw Error();const context=new OfflineAudioContext(2,1,44100);const bytes=await f.arrayBuffer();
  const decoded=await context.decodeAudioData(bytes);if(id!==job.current)return;
@@ -88,6 +92,16 @@ export default function Editor({t}:{t:UiStrings}){
      void resumed.catch(()=>{if(current.current===active){stop();fail('playback')}});
    }catch{stop();fail('playback')}
  }
+ function exportWav(){
+   if(!take||!source||saving)return;
+   save(true);
+   siteTrack('export',{format:'wav'});
+   const a=document.createElement('a');
+   a.href=take.url;
+   a.download=source.name.replace(/\.[^.]+$/,'')+'-extended.wav';
+   document.body.appendChild(a);a.click();a.remove();
+   window.setTimeout(()=>save(false),1200);
+ }
  function toggle(join=false){
    const active=current.current;
    if(active&&(!join||joining)){
@@ -103,7 +117,10 @@ export default function Editor({t}:{t:UiStrings}){
  return <div data-capability="extend" data-shipsite-manual-tasks="" data-shipsite-sample={source?.sample ? "" : undefined} data-operation="extend" data-state={state} data-error={error||undefined} data-tool-id="extend">
  <ToolFrame id="extend" label={t.generate} state={state} error={error||undefined} input={<div className="studio">
  <input ref={file} id="track-file" type="file" data-tool-input="source" aria-label={t.choose} hidden accept="audio/wav,audio/mpeg,.wav,.mp3" onChange={e=>{void load(e.target.files?.[0]);e.target.value=''}}/>
- {!source?<><div onDragOver={e=>{e.preventDefault();drag(true)}} onDragLeave={()=>drag(false)} onDrop={e=>{e.preventDefault();drag(false);void load(e.dataTransfer.files[0])}} onClick={change}><Dropzone className="empty" over={over}><div className="score w-full max-w-content" aria-hidden="true"><div className="ss-repel"><span>Original</span><span>+ Extension</span></div><svg className="w-full" viewBox="0 0 900 106" preserveAspectRatio="none">{Array.from({length:180},(_,i)=>{const h=5+(48+36*Math.sin(i*.137)**2)*(.24+.76*Math.cos(i*1.21)**2)*(.3+.7*Math.sin(i*.072)**2);return <rect key={i} x={5*i} y={53-h/2} width="3" height={h} rx="1.5" fill={i<120?'#40142b':'#da0055'}/>})}<path d="M599 0v106" stroke="#da0055" strokeDasharray="3 3"/></svg></div><label htmlFor="track-file" onClick={e=>e.stopPropagation()}><strong>{t.drop}</strong></label><div className="pickers"><button type="button" className="ss-primary" aria-controls="track-file" data-primary-upload="" disabled={reading} onClick={e=>{e.stopPropagation();change()}}><Glyph type="upload"/>{reading?t.reading:error?t.another:t.choose}</button><button data-shipsite-example="" className="ss-secondary sample" disabled={reading} onClick={e=>{e.stopPropagation();load(undefined,true)}}><Glyph type="music"/>{t.sample}</button></div></Dropzone></div><details className="setup"><summary>{t.options}</summary>{settings}</details></>:<>
+ {!source?<><div onDragOver={e=>{e.preventDefault();drag(true)}} onDragLeave={()=>drag(false)} onDrop={e=>{e.preventDefault();drag(false);void load(e.dataTransfer.files[0])}} onClick={change}><Dropzone className="empty" over={over}><div className="score w-full max-w-content" aria-hidden="true"><div className="ss-repel"><span>Original</span><span>+ Extension</span></div><svg className="w-full" viewBox="0 0 900 106" preserveAspectRatio="none">{Array.from({length:180},(_,i)=>{const h=5+(48+36*Math.sin(i*.137)**2)*(.24+.76*Math.cos(i*1.21)**2)*(.3+.7*Math.sin(i*.072)**2);return <rect key={i} x={5*i} y={53-h/2} width="3" height={h} rx="1.5" fill={i<120?'#40142b':'#da0055'}/>})}<path d="M599 0v106" stroke="#da0055" strokeDasharray="3 3"/></svg></div><label htmlFor="track-file" onClick={e=>e.stopPropagation()}><strong>{t.drop}</strong></label><div className="pickers"><button type="button" className="ss-primary" aria-controls="track-file" data-primary-upload="" disabled={reading} onClick={e=>{e.stopPropagation();change()}}><Glyph type="upload"/>{reading?t.reading:error?t.another:t.choose}</button><button data-shipsite-example="" className="ss-secondary sample" disabled={reading} onClick={e=>{e.stopPropagation();load(undefined,true)}}><Glyph type="music"/>{t.sample}</button></div></Dropzone></div>
+ {hint&&<p role="status"><small>{t.cancelHint} <button type="button" className="link" onClick={()=>showHint(false)}>{t.dismiss}</button></small></p>}
+ <p><small>{allowance.line} {allowance.paid} <CheckoutLink href={pricingContract.checkoutPath} plan={pricingContract.entry.id} moment="page" rel="nofollow" marks={{"data-shipsite-checkout":"","data-shipsite-cta":"","data-shipsite-moment":"page","data-shipsite-offer":pricingContract.entry.id,"data-product":pricingContract.entry.id}}>{allowance.link}</CheckoutLink></small></p>
+ <details className="setup"><summary>{t.options}</summary>{settings}</details></>:<>
  <div className="ss-repel"><b>{source.sample && "Example · "}{source.name}</b><button className="link" disabled={busy} onClick={()=>{reset();setPoint('');setTotal('');setSource(undefined)}}>{t.clear}</button></div>
  {!take&&settings}
  {!take&&<div className="ss-repel"><span>{keep?t.keep:t.replace}</span>{!invalid&&<strong>{t.added} +{fmt(frames/rate)}</strong>}</div>}
@@ -114,7 +131,7 @@ export default function Editor({t}:{t:UiStrings}){
  {take&&<div className="ss-repel"><span>{t.original} {fmt(keep?source.duration:point)}</span><strong className="added">{t.added} +{fmt(frames/rate)}</strong></div>}
  {!busy&&<><div className="transport"><button className="ss-secondary" aria-pressed={playing} data-playing={playing} onClick={()=>toggle()}><Glyph type={playing?"pause":"play"}/>{playing?t.pause:take?t.resume:t.play}</button>{take&&<button className="ss-secondary" onClick={()=>toggle(true)}>{joining&&playing?t.pauseJoin:t.join}</button>}<output>{fmt(time)} / {fmt(duration)}</output></div>
  <input type="range" min={0} max={duration} step="any" aria-label={t.seek} value={time} onChange={e=>{const v=Number(e.target.value);seek(v);if(current.current)listen(v,joining)}}/></>}
- {take&&<><div className="save"><a className="ss-primary" href={take.url} data-shipsite-export="wav" download={source.name.replace(/\.[^.]+$/,'')+'-extended.wav'} onClick={()=>siteTrack('export',{format:'wav'})}><Glyph type="download"/>{t.save}</a><a href={take.part} data-shipsite-export="wav" download="added.wav" onClick={()=>siteTrack('export',{format:'wav'})}>{t.section}</a></div><button className="link" onClick={reset}>{t.edit}</button> <small><a href="/contact/">Share feedback</a> (optional). We won’t publish it without your explicit permission.</small></>}
+ {take&&<><div className="save"><button type="button" className="ss-primary" data-shipsite-export="wav" aria-busy={saving||undefined} disabled={!take||saving} onClick={exportWav}><Glyph type="download"/>{saving?t.exporting:t.save}</button><a href={take.part} data-shipsite-export="part" download="added.wav" onClick={()=>siteTrack('export',{format:'wav'})}>{t.section}</a></div><button className="link" onClick={reset}>{t.edit}</button> <small><a href="/contact/">Share feedback</a> (optional). We won’t publish it without your explicit permission.</small></>}
  </div></>}
  {error&&<p role="alert">{t[error]}</p>}
  {busy&&<><div className="ss-repel" role="status">{stage} {progress}%<button className="link" onClick={reset}>{t.cancel}</button></div><progress aria-label={stage} max={100} value={progress}/></>}
