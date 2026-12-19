@@ -17,6 +17,13 @@ async function hmac(secret, value) {
 export const sha256 = async (value) => b64(await crypto.subtle.digest("SHA-256", enc.encode(value)));
 export const randomId = (n = 32) => crypto.randomUUID().replaceAll("-", "") + crypto.randomUUID().replaceAll("-", "").slice(0, n - 32);
 
+/** Record a sign-in step in shipsite_events, the same table the funnel's other
+ * server-side steps (checkout_open, purchase) are written to. Never blocks the flow. */
+const logEvent = (env, name, path, props) => env.DB
+  .prepare('INSERT INTO shipsite_events(id,name,path,props,occurred_at,sid) VALUES (?,?,?,?,?,?)')
+  .bind(randomId(), name, path, JSON.stringify(props || {}), new Date().toISOString(), "")
+  .run().catch(() => {});
+
 function cookieSecret(env) {
   return `${env.GOOGLE_CLIENT_SECRET || ""}|${env.WAFFO_STORE_ID || ""}|shipsite-session-v1`;
 }
@@ -94,8 +101,10 @@ export async function authRoute(request, env, ctx, path, url, json) {
     if (!redirect) return json(400, { error: "invalid_origin" });
     const verifier = b64(crypto.getRandomValues(new Uint8Array(48)));
     const state = randomId();
+    const returnTo = safeReturnTo(url.searchParams.get("returnTo"));
     await env.DB.prepare("INSERT INTO shipsite_oauth_states(id, return_to, verifier, created_at) VALUES (?,?,?,?)")
-      .bind(state, safeReturnTo(url.searchParams.get("returnTo")), verifier, new Date().toISOString()).run();
+      .bind(state, returnTo, verifier, new Date().toISOString()).run();
+    await logEvent(env, "sign_in_request", url.pathname, { return_to: returnTo });
     const challenge = await sha256(verifier);
     const q = new URLSearchParams({
       client_id: env.GOOGLE_CLIENT_ID, redirect_uri: redirect, response_type: "code", scope: "openid email profile",
@@ -148,6 +157,7 @@ export async function authRoute(request, env, ctx, path, url, json) {
     const expires = new Date(Date.now() + 30 * 86400000).toISOString();
     await env.DB.prepare("INSERT INTO shipsite_sessions(id, token_hash, user_sub, user_email, created_at, expires_at) VALUES (?,?,?,?,?,?)")
       .bind(sid, await sha256(token), sub, String(profile.email).toLowerCase(), now, expires).run();
+    await logEvent(env, "sign_in_complete", "/api/auth/google/callback", {});
     const headers = new Headers({ Location: `${home.origin}${row.return_to || "/"}`, "Cache-Control": "no-store" });
     headers.append("Set-Cookie", sessionCookie(token, 30 * 86400));
     headers.append("Set-Cookie", `${HINT}=${encodeURIComponent(String(profile.email).toLowerCase())}; Path=/; Secure; SameSite=Lax; Max-Age=${30 * 86400}`);

@@ -1,0 +1,85 @@
+{
+  "title": "Acceptable Use Policy | AI Music Extender",
+  "description": "What content is prohibited when extending music with AI, how violations are handled, and how to report abuse, including review timeframes and your responsibilities.",
+  "h1": "Acceptable Use Policy",
+  "heroText": "This policy covers the audio you upload and the tracks you generate and export with AI Continuation. Read it before you extend a track — it explains what is not allowed, what happens when it is, and how to report a problem.",
+  "ctas": [
+    {
+      "label": "Read the full terms",
+      "href": "/terms/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "scope",
+      "title": "What this policy covers",
+      "body": "It governs two things: the audio you upload to AI Music Extender and the tracks you generate and export with the AI Continuation feature. If you only use the basic editing tools, the same rules about the audio you upload still apply. Your use of the site as a whole is governed by the [Terms of Service](/terms/); this page only adds the content rules on top of them."
+    },
+    {
+      "id": "prohibited-content",
+      "title": "Prohibited content",
+      "body": "You may not upload or generate audio that falls into any of these categories, and you may not use exported tracks to distribute it:",
+      "items": [
+        {
+          "title": "Sexual or NSFW content",
+          "body": "Audio intended as sexual content, or tracks built to accompany it."
+        },
+        {
+          "title": "Violence and gore",
+          "body": "Content that depicts or glorifies graphic violence, torture or gore."
+        },
+        {
+          "title": "Hate speech",
+          "body": "Content that attacks or demean people based on race, ethnicity, religion, nationality, disability, gender or sexual orientation."
+        },
+        {
+          "title": "Child-unsafe content",
+          "body": "Any sexualized content involving minors, including CSAM. We report this to the relevant authorities without exception."
+        },
+        {
+          "title": "Deepfakes and impersonation",
+          "body": "Content that mimics or impersonates a real person's voice or musical identity without their permission, in a way that misleads listeners."
+        },
+        {
+          "title": "Copyright and trademark infringement",
+          "body": "Audio you do not have the rights to use, or tracks generated to reproduce protected works or brands."
+        }
+      ]
+    },
+    {
+      "id": "enforcement",
+      "title": "What happens when the policy is violated",
+      "body": "When we find violating content, we remove it and any edits built on it. If the abuse repeats, we block the account or access involved. For serious violations — child-unsafe content above all — we may report the matter to the relevant authorities where the law requires it."
+    },
+    {
+      "id": "reporting",
+      "title": "How to report a violation",
+      "body": "If you find content or a use of the tool that breaks this policy, write to us through the email listed on our [contact page](/contact/) — that address is monitored. Include the page URL where the problem appears, a short description of the issue, and any evidence you have, such as a screenshot or a link to the exported track."
+    },
+    {
+      "id": "review",
+      "title": "How reports are reviewed",
+      "body": "A person reads every report — there is no automated rejection. We take action within a fixed number of business days, and we may remove content first when there is clear risk, before the review finishes. Removing content early is a precaution, not a verdict on the reporter's claim."
+    },
+    {
+      "id": "how-generation-works",
+      "title": "Where the generation happens",
+      "body": "AI Continuation is produced by our own built-in engine, running in your browser on your device. No third-party cloud AI vendor processes your audio, so no external model provider is involved in generating your tracks. This is also why nothing you upload is sent to an outside AI service — see [Privacy](/privacy/) for how data is handled overall."
+    },
+    {
+      "id": "your-responsibility",
+      "title": "Your responsibility",
+      "body": "You keep responsibility for the rights to the audio you upload and for how you use the tracks you export. We provide the tool; the permissions for the source material and the final use are yours to secure. The [Terms of Service](/terms/) set this out in full."
+    }
+  ],
+  "faq": [
+    {
+      "question": "My content was removed but I believe it was allowed. What can I do?",
+      "answer": "Write to the email listed on the [contact page](/contact/) with the page URL and why you believe the removal was a mistake. A person will re-check the decision."
+    },
+    {
+      "question": "Does this policy apply to paid users too?",
+      "answer": "Yes. The same content rules apply whether you use the free tools or a paid option. Paying does not change what you may upload or generate."
+    }
+  ]
+}

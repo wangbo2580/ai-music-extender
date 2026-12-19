@@ -24,3 +24,4 @@ export function Refund(p:NativeRouteProps){return <Inside {...p} kind="refund"/>
 export function Terms(p:NativeRouteProps){return <Inside {...p} kind="terms"/>}
 export function Privacy(p:NativeRouteProps){return <Inside {...p} kind="privacy"/>}
 export function Cookies(p:NativeRouteProps){return <Inside {...p} kind="cookies"/>}
+export function AcceptableUse(p:NativeRouteProps){return <Inside {...p} kind="terms"/>}
