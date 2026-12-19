@@ -875,6 +875,7 @@
   "analyticsTags": {
     "ga4": "G-ZP3N796EP1",
     "clarity": "zur3t1eh9x",
+    "cloudflare": "a1459bbdf39a4ef6a096ff014c9def2d",
     "plausible": {
       "src": "https://plausible.shipsolo.io/js/script.js",
       "domain": "aimusicextender.tools"
