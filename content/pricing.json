@@ -18,7 +18,7 @@
       "items": [
         {
           "title": "Free",
-          "body": "$0. Compare two takes without signing in. Export the full WAV or save just the added section, without a watermark."
+          "body": "$0. Compare two takes without signing in. Export the full track as a WAV download, or save just the added section, without a watermark."
         },
         {
           "title": "Single-Track Advanced Edit",
@@ -37,16 +37,16 @@
     {
       "id": "example",
       "title": "Try a 24-second track in a 30-second cut",
-      "body": "In the [free editor](/#extend), choose Use sample audio for the 24-second excerpt of “Carefree”. Select AI Continuation, set Start to 24 and Target total to 30, then choose Generate two edits. Use Play join on Take A and Take B to compare the six new seconds. Export selected WAV gives you the full 30-second track. Only the six added seconds count toward the free 15-second limit.",
+      "body": "In the [free editor](/#extend), choose Use sample audio for the 24-second excerpt of “Carefree”. Select AI Continuation, set Start (the continuation point) to 24 and Target total to 30, then choose Generate two edits. Use Play join on Take A and Take B to compare the six new seconds. Export selected WAV gives you the full 30-second track. Only the six added seconds count toward the free 15-second limit.",
       "steps": [
         {"title": "Listen more closely · Single-Track Advanced Edit", "body": "Zoom in and loop the transition at 0:24 instead of replaying it by hand."},
-        {"title": "Write a longer ending · AI Continuation Credits", "body": "With AI Continuation Credits, keeping all 24 seconds and adding 30 more gives you a 54-second track."}
+        {"title": "Write a longer ending · AI Continuation Credits", "body": "With AI Continuation Credits, keeping all 24 seconds and adding 30 more gives you a 54-second track. The same credits suit a video soundtrack that needs a longer instrumental ending."}
       ]
     },
     {
       "id": "comparison",
       "title": "Compare editing options",
-      "body": "Count only the new passage toward the continuation limit, not the part of your recording you keep.",
+      "body": "Count only the new passage toward the continuation limit, not the part of your audio upload you keep.",
       "table": {
         "caption": "Editing options by plan",
         "columns": [
