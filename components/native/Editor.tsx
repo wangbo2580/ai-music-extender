@@ -20,7 +20,7 @@ function Waveform({song,point,take,time,keep}:{song:Song;point:number;take?:Take
 }
 export default function Editor({t,lang}:{t:UiStrings;lang?:string}){
  const file=useRef<HTMLInputElement>(null),job=useRef(0),variation=useRef(0);
- const [joining,setJoin]=useState(false),[saving,save]=useState(false),[hint,showHint]=useState(false);
+ const [joining,setJoin]=useState(false),[saving,save]=useState(false),[saved,setSaved]=useState(false),[hint,showHint]=useState(false);
  const allowance=allowanceCopy(t,lang||'en');
  const [over,drag]=useState(false),[source,setSource]=useState<Source>(),[takes,setTakes]=useState<Take[]>([]),[index,pick]=useState(0),[startText,setPoint]=useState(''),[total,setTotal]=useState(''),[mode,setMode]=useState('new'),[error,fail]=useState<''|'bad'|'quiet'|'fail'|'playback'|'range'|'longer'|'limit'>(''),[progress,mark]=useState(0),[reading,read]=useState(false),[playing,play]=useState(false),[time,seek]=useState(0);
  const take=takes[index],keep=mode==='insert',point=Number(startText),busy=progress>0,rate=source?.song.rate||44100,cut=Math.round(point*rate),frames=Math.round(Number(total)*rate)-(keep?source?.song.channels[0].length||0:cut),duration=take?Number(total):source?.duration||0;
@@ -41,7 +41,7 @@ export default function Editor({t,lang}:{t:UiStrings;lang?:string}){
    active.node.stop();active.node.disconnect();
  }
  function stop(){halt();play(false);seek(0)}
- function reset(){stop();fail('');save(false);setTakes([]);pick(0);mark(0);job.current++}
+ function reset(){stop();fail('');save(false);setSaved(false);setTakes([]);pick(0);mark(0);job.current++}
  async function load(f?:File,sample=false){if((!f&&!sample)||busy||reading)return;reset();const id=job.current;setSource(undefined);read(true);
  try{if(sample)f=new File([await (await fetch('/carefree.wav')).blob()],t.sampleTitle,{type:'audio/wav'});if(!f||!(/\.(mp3|wav)$/i.test(f.name)))throw Error();const context=new OfflineAudioContext(2,1,44100);const bytes=await f.arrayBuffer();
  const decoded=await context.decodeAudioData(bytes);if(id!==job.current)return;
@@ -100,7 +100,7 @@ export default function Editor({t,lang}:{t:UiStrings;lang?:string}){
    a.href=take.url;
    a.download=source.name.replace(/\.[^.]+$/,'')+'-extended.wav';
    document.body.appendChild(a);a.click();a.remove();
-   window.setTimeout(()=>save(false),1200);
+   window.setTimeout(()=>{save(false);setSaved(true)},1200);
  }
  function toggle(join=false){
    const active=current.current;
@@ -111,9 +111,10 @@ export default function Editor({t,lang}:{t:UiStrings;lang?:string}){
  }
  const stage=progress%50>=43?t.writing:progress<14?t.analyze:progress<50?t.first:t.second;
  const change=()=>file.current?.click(),state=busy?'working':error?'error':take?'success':'idle';
- const settings=<div className="timings"><label>{t.mode}<select disabled={busy} data-tool-input="mode" value={mode} onChange={e=>{setMode(e.target.value);fail('')}}><option value="new">{t.fresh}</option><option value="insert">{t.insert}</option></select></label>
+ const settings=<><div className="timings"><label>{t.mode}<select disabled={busy} data-tool-input="mode" value={mode} onChange={e=>{setMode(e.target.value);fail('')}}><option value="new">{t.fresh}</option><option value="insert">{t.insert}</option></select></label>
  <label>{t.from}<input disabled={busy} type="number" step="any" data-tool-input="point" value={startText} onChange={e=>{setPoint(e.target.value);fail('')}}/></label>
- <label>{t.total}<input disabled={busy} type="number" step="any" data-tool-input="total" value={total} onChange={e=>{setTotal(e.target.value);fail('')}}/></label></div>;
+ <label>{t.total}<input disabled={busy} type="number" step="any" data-tool-input="total" value={total} onChange={e=>{setTotal(e.target.value);fail('')}}/></label></div>
+ <p className="on-device"><small>{t.onDevice}</small></p></>;
  return <div data-capability="extend" data-shipsite-manual-tasks="" data-shipsite-sample={source?.sample ? "" : undefined} data-operation="extend" data-state={state} data-error={error||undefined} data-tool-id="extend">
  <ToolFrame id="extend" label={t.generate} state={state} error={error||undefined} input={<div className="studio">
  <input ref={file} id="track-file" type="file" data-tool-input="source" aria-label={t.choose} hidden accept="audio/wav,audio/mpeg,.wav,.mp3" onChange={e=>{void load(e.target.files?.[0]);e.target.value=''}}/>
@@ -131,7 +132,7 @@ export default function Editor({t,lang}:{t:UiStrings;lang?:string}){
  {take&&<div className="ss-repel"><span>{t.original} {fmt(keep?source.duration:point)}</span><strong className="added">{t.added} +{fmt(frames/rate)}</strong></div>}
  {!busy&&<><div className="transport"><button className="ss-secondary" aria-pressed={playing} data-playing={playing} onClick={()=>toggle()}><Glyph type={playing?"pause":"play"}/>{playing?t.pause:take?t.resume:t.play}</button>{take&&<button className="ss-secondary" onClick={()=>toggle(true)}>{joining&&playing?t.pauseJoin:t.join}</button>}<output>{fmt(time)} / {fmt(duration)}</output></div>
  <input type="range" min={0} max={duration} step="any" aria-label={t.seek} value={time} onChange={e=>{const v=Number(e.target.value);seek(v);if(current.current)listen(v,joining)}}/></>}
- {take&&<><div className="save"><button type="button" className="ss-primary" data-shipsite-export="wav" aria-busy={saving||undefined} disabled={!take||saving} onClick={exportWav}><Glyph type="download"/>{saving?t.exporting:t.save}</button><a href={take.part} data-shipsite-export="part" download="added.wav" onClick={()=>siteTrack('export',{format:'wav'})}>{t.section}</a></div><button className="link" onClick={reset}>{t.edit}</button> <small><a href="/contact/">Share feedback</a> (optional). We won’t publish it without your explicit permission.</small></>}
+ {take&&<><div className="save"><button type="button" className="ss-primary" data-shipsite-export="wav" aria-busy={saving||undefined} disabled={!take||saving} onClick={exportWav}><Glyph type="download"/>{saving?t.exporting:t.save}</button><a href={take.part} data-shipsite-export="part" download="added.wav" onClick={()=>siteTrack('export',{format:'wav'})}>{t.section}</a></div>{saved&&!saving&&<p role="status"><small>{t.savedNote}</small></p>}<button className="link" onClick={reset}>{t.edit}</button> <small><a href="/contact/">Share feedback</a> (optional). We won’t publish it without your explicit permission.</small></>}
  </div></>}
  {error&&<p role="alert">{t[error]}</p>}
  {busy&&<><div className="ss-repel" role="status">{stage} {progress}%<button className="link" onClick={reset}>{t.cancel}</button></div><progress aria-label={stage} max={100} value={progress}/></>}
