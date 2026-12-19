@@ -89,6 +89,10 @@
     {
       "answer": "Yes. This tool runs entirely in your browser, so you can extend audio online and export a full WAV with no install and no account. The 24-second-to-30-second example above shows the exact steps.",
       "question": "Can I extend audio online without installing software?"
+    },
+    {
+      "question": "Can I make my song longer without looping it?",
+      "answer": "Yes. Set Start to 24 seconds and Target total to 36 on a 24-second sample: AI Continuation writes 12 seconds of new instrumental music — inside the free 15-seconds-per-edit allowance — instead of repeating the track. The same steps make song longer for any MP3 or WAV you upload, and both takes stay previewable before you export a WAV."
     }
   ],
   "schema": {
