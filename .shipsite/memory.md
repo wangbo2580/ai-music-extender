@@ -14,6 +14,7 @@ An owner decision that relays your words reads `- date · intent — owner's wor
 _(none yet)_
 
 ## Product decisions
+- 2026-12-19 · Sales and Google sign-in are live (owner switched them on 2026-12-19); the earlier "launch free first, keep paid tiers unavailable" decision is superseded — checkout links, sign-in and paid tiers stay. — why: O4/O6 recorded Met; production /api/pay/status answers keysBound:true, ready:true, mode:"live" with project prj_989b7fe3-b9d and both product ids; domain aimusicextender.tools bound to production. (from run_828a7ee5-f68)
 - 2026-12-16 · Launch free first: no sign-in, checkout links or paywalls; keep paid tiers unavailable until the platform switches on sales. — why: owner-accounts.md explicitly defers Google sign-in and payments and lib/site-config.json records freeFirstLaunch.reason=no_domain. (from run_1dff2265-b1e)
 
 ## Open issues
