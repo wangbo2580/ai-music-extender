@@ -67,7 +67,7 @@
   ],
   "faq": [
     {
-      "answer": "Upload the song, set Start to the point where the longer version should keep playing, set Target total to the length you want, then choose Generate two edits. It is the same way to lengthen music for a video, podcast or dance edit. The AI Continuation mode writes new instrumental music that matches the rhythm and harmony of your recording, up to 15 seconds per edit. The continuation is made on your own device by a deterministic Web Audio continuation algorithm — no third-party AI model or cloud processing.",
+      "answer": "Upload the song, set Start to the point where the longer version should keep playing, set Target total to the length you want, then choose Generate two edits. It is the same way to lengthen music for a video, podcast or dance edit. The AI Continuation mode writes new instrumental music that matches the rhythm and harmony of your recording, up to 15 seconds per edit. Export always produces a standard 44.1 kHz WAV, so the longer file drops straight into any video or audio editor.",
       "question": "How do I make a song longer?"
     },
     {
