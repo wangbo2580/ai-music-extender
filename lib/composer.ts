@@ -5,7 +5,7 @@ type Progress = (percent:number) => void;
 export type Song = {rate:number; channels:Float32Array[]};
 export function inspect(song:Song, end:number) {
   const {rate,channels} = song;
-  const n = Math.min(rate * 18, end);
+  const n = Math.min(rate * 8, end);
   const mono = new Float32Array(n);
   // Prefer the louder channel for antiphase sources.
   let best = 0;
@@ -126,7 +126,8 @@ export async function compose(song:Song,end:number,seconds:number,style:string,v
       add(t+.5*beat,.1,.21*punch*strength,0,'hat',.35);
       if(build&&frac>.48)add(t+.75*beat,.09,.14*punch,0,'hat',-.32);
     }
-    if(b%4===0){progress(20+Math.floor(60*b/beats));await pause();}
+    if(b%4===0)progress(20+Math.floor(60*b/beats));
+    await pause();
   }
   let energy=0;
   for(const part of parts)for(const s of part)energy+=s*s;
@@ -175,6 +176,7 @@ export async function insert(song:Song,cut:number,frames:number,variant:number,p
  const {rate,channels}=song, n=channels[0].length;
  const focus=Math.min(n,Math.max(cut,Math.min(n,rate*6)));
  let beat=rate/2;
+ await pause();
  try{beat=inspect(song,focus).beat*rate}catch{/* silent passage: keep the timing */}
  const span=Math.min(n, Math.max(1,Math.round(beat*(variant%2?8:16))));
  const start=variant%2?Math.min(n-span,Math.max(0,cut-Math.floor(span/2))):Math.max(0,cut-span);
