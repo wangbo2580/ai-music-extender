@@ -18,7 +18,7 @@
     {
       "id": "intro-load-sample",
       "title": "Load the sample and choose Original Track Extension",
-      "body": "Select Use sample audio to load the 24-second excerpt of [\"Carefree\" by Kevin MacLeod](https://incompetech.com/music/royalty-free/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Then choose Original Track Extension as the mode, so the edit comes from your own material instead of a new AI passage."
+      "body": "Start from the built-in sample (the same \"Carefree\" excerpt the editor loads), then choose Original Track Extension as the mode, so the edit comes from your own material instead of a new AI passage."
     },
     {
       "id": "intro-set-values",

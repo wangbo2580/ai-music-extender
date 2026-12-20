@@ -1,1 +1,18 @@
-{}
+{
+  "/images/cut.png": {
+    "width": 800,
+    "height": 180,
+    "variants": [
+      {
+        "src": "/images/derived/cut.w480.avif",
+        "width": 480,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/cut.w480.webp",
+        "width": 480,
+        "format": "webp"
+      }
+    ]
+  }
+}
