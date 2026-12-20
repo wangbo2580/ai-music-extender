@@ -45,6 +45,11 @@
       "body": "To extend an audio track without replacing its ending, use the same 24-second sample and choose Original Track Extension. Keep the same 30-second target, move Start to 12 and regenerate. Six seconds from your recording fill 0:12–0:18. The original last 12 seconds resume at 0:18 and finish at 0:30. Use Play join to preview the transition, then choose Export selected WAV for the full track."
     },
     {
+      "id": "intro-at-zero",
+      "title": "Add an intro at zero",
+      "body": "To put music in front of the song, choose Original Track Extension on the same 24-second sample. Set Start to 0 and Target total to 30: six seconds of your recording fill 0:00–0:06, then the song plays untouched from 0:06 to 0:30 and still ends where it did before. Use Play join to hear the cut-in, then choose Export selected WAV."
+    },
+    {
       "id": "formats-and-limits",
       "title": "What’s in the WAV?",
       "body": "The editor decodes and edits your recording in this browser. Your audio stays on your device. The [Privacy Policy](/privacy/) covers data used outside the editor.",
@@ -93,6 +98,10 @@
     {
       "question": "Can I make my song longer without looping it?",
       "answer": "Yes. Set Start to 24 seconds and Target total to 36 on a 24-second sample: AI Continuation writes 12 seconds of new instrumental music — inside the free 15-seconds-per-edit allowance — instead of repeating the track. The same steps make song longer for any MP3 or WAV you upload, and both takes stay previewable before you export a WAV."
+    },
+    {
+      "answer": "One AI Continuation edit adds at most 15 seconds of new instrumental music, and the free preview-and-export flow stays free. The sample audio on this page lets you check the numbers yourself: 24 seconds to 30 adds 6 new seconds, 24 to 36 adds 12, and anything past 15 new seconds per edit would need another edit from the new ending. To extend music online further, run a second AI Continuation with Start at the new end, or use Original Track Extension to add your own material.",
+      "question": "How much longer can the music extender make one track?"
     }
   ],
   "schema": {
