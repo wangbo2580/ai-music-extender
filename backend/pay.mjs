@@ -184,10 +184,10 @@ export async function payRoute(request, env, ctx, path, url, json, user) {
       return json(502, { error: 'checkout_unavailable' });
     }
     await env.DB.prepare('UPDATE shipsite_orders SET provider_checkout_id=? WHERE id=?').bind(r?.sessionId || null, orderId).run();
-    // The visitor is now on the payment page: record the open (and any error) in the
+    // The visitor is now on the payment page: record checkout_started in the
     // same events table the webhook records purchase and refund in, so the funnel
     // buy click -> payment page -> purchase is measurable end to end.
-    await env.DB.prepare('INSERT INTO shipsite_events(id,name,path,props,occurred_at,sid) VALUES (?,?,?,?,?,?)').bind(id('evt_'), 'checkout_open', '/pricing/', JSON.stringify({ plan, amount_usd: CATALOG[plan].amount, mode: s.mode }), now(), me.sessionId || '').run().catch(() => {});
+    await env.DB.prepare('INSERT INTO shipsite_events(id,name,path,props,occurred_at,sid) VALUES (?,?,?,?,?,?)').bind(id('evt_'), 'checkout_started', '/pricing/', JSON.stringify({ plan_id: plan, offer_id: url.searchParams.get('offer') || null, order_id: orderId, provider: 'waffo', amount_usd: CATALOG[plan].amount, mode: s.mode }), now(), me.sessionId || '').run().catch(() => {});
     if (request.headers.get('X-Shipsite-Checkout') === 'inline-v1') return json(200, { order: orderId, checkout_url: r.checkoutUrl });
     return new Response(null, { status: 302, headers: { Location: r.checkoutUrl, 'Cache-Control': 'no-store' } });
   }
