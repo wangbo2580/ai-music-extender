@@ -11,8 +11,40 @@ import { shareCard } from "../lib/share-card";
 // stays pinned and only reads the map.
 import { nativeRoutes } from "./native/registry";
 
-// One reload when a hashed chunk from the page's deploy is gone. The next deploy keeps those files; this covers the open tab.
-const CHUNK_RELOAD_SCRIPT = `(function(){try{var k="shipsite-chunk-reload:"+location.pathname;function once(){try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){return}location.reload()}addEventListener("error",function(e){var t=e.target;if(!t||(t.tagName!=="SCRIPT"&&t.tagName!=="LINK"))return;if(String(t.src||t.href||"").indexOf("/_next/static/")>=0)once()},true);addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&(r.name==="ChunkLoadError"||/ChunkLoadError|Loading chunk .+ failed/.test(String((r&&r.message)||r))))once()})}catch(e){}})();`;
+// Chunk failure recovery for an open tab whose hashed chunks a later deploy
+// removed. The visitor's first chunk error reloads once — but only before
+// they have used the page: capture-phase listeners mark any interaction
+// (input, change, paste, drop and the other ways a visitor hands the tool
+// something) before the page's own handlers run. After that, reloading would
+// throw away the files, edits and results already in the tool, so both chunk
+// error paths (a failed /_next/static/ script or stylesheet, and an
+// unhandled ChunkLoadError) instead show a visible error with an in-place
+// Retry button: no automatic reload, so everything the visitor made stays.
+const CHUNK_RELOAD_SCRIPT = `(function(){try{
+var K="shipsite-chunk-reload:"+location.pathname,I="shipsite-chunk-used:"+location.pathname;
+function used(){try{return sessionStorage.getItem(I)==="1"}catch(e){return false}}
+function mark(){try{sessionStorage.setItem(I,"1")}catch(e){}}
+["input","change","paste","drop","pointerdown","keydown","submit","touchstart"].forEach(function(t){addEventListener(t,mark,true)});
+function banner(){
+ if(document.getElementById("shipsite-chunk-error"))return;
+ var b=document.createElement("div");
+ b.id="shipsite-chunk-error";b.setAttribute("role","alert");
+ b.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:2147483647;display:flex;gap:10px 16px;align-items:center;justify-content:center;flex-wrap:wrap;padding:12px 16px;background:#92002c;color:#fff;font:14px/1.45 'DM Sans',system-ui,sans-serif;text-align:center";
+ b.appendChild(document.createTextNode("This page did not finish loading. Your files, edits and results are still open."));
+ var r=document.createElement("button");r.type="button";
+ r.textContent="Retry";r.setAttribute("data-shipsite-chunk-retry","");
+ r.style.cssText="border:2px solid #fff;border-radius:12px;min-height:44px;padding:.52em .84em;font:inherit;font-weight:bold;background:#fff;color:#92002c;cursor:pointer";
+ r.addEventListener("click",function(){try{sessionStorage.removeItem(K)}catch(e){}location.reload()});
+ b.appendChild(r);
+ (document.body||document.documentElement).appendChild(b);
+}
+function fail(){
+ try{if(!used()&&!sessionStorage.getItem(K)){sessionStorage.setItem(K,"1");location.reload();return}}catch(e){}
+ banner();
+}
+addEventListener("error",function(e){var t=e.target;if(!t||(t.tagName!=="SCRIPT"&&t.tagName!=="LINK"))return;if(String(t.src||t.href||"").indexOf("/_next/static/")>=0)fail()},true);
+addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&(r.name==="ChunkLoadError"||/ChunkLoadError|Loading chunk .+ failed/.test(String((r&&r.message)||r))))fail()});
+}catch(e){}})();`;
 
 function isPlaceholderHost(host: string): boolean {
   return /\.example(?:\.com)?$/i.test(host) || host.endsWith(".example");
