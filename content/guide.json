@@ -1,0 +1,62 @@
+{
+  "title": "How to extend a track: step-by-step guide | AI Music Extender",
+  "description": "Follow two step-by-step edits with AI Music Extender: keep the original ending or add an intro with Original Track Extension, preview the join, and export the full WAV.",
+  "h1": "How to extend a track: step-by-step guide",
+  "heroText": "Both walkthroughs below run on the [sample audio in the editor](/#tool) and need no account: the first keeps the original ending on a longer timeline, the second places your own recording in front of the song as an intro.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "keep-original-ending",
+      "title": "Keep the original ending",
+      "body": "To extend an audio track without replacing its ending, use the same 24-second sample and choose Original Track Extension. Keep the same 30-second target, move Start to 12 and regenerate. Six seconds from your recording fill 0:12–0:18. The original last 12 seconds resume at 0:18 and finish at 0:30. Use Play join to preview the transition, then choose Export selected WAV for the full track."
+    },
+    {
+      "id": "intro-at-zero",
+      "title": "Give the track an intro without touching the rest",
+      "body": "The simple way to add an intro to audio is to insert it at start: choose Original Track Extension, and the editor places your own recording in front of the song while the whole original track keeps playing after it, ending where it always did. You can insert audio at start or at any other second you choose, audition the join, then export the full WAV free."
+    },
+    {
+      "id": "intro-load-sample",
+      "title": "Load the sample and choose Original Track Extension",
+      "body": "Select Use sample audio to load the 24-second excerpt of [\"Carefree\" by Kevin MacLeod](https://incompetech.com/music/royalty-free/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Then choose Original Track Extension as the mode, so the edit comes from your own material instead of a new AI passage."
+    },
+    {
+      "id": "intro-set-values",
+      "title": "Set Start to 0 and Target total to 30",
+      "body": "Leave Start at 0 — that is where the inserted section goes — and set Target total to 30. The editor plans a 30-second result: the first 6 seconds carry your material, and the original 24 seconds follow it in full."
+    },
+    {
+      "id": "intro-timeline",
+      "title": "What plays where: 0:00–0:06 inserted, 0:06–0:30 original",
+      "body": "On the finished timeline your inserted section fills 0:00–0:06. From 0:06 to 0:30 the original sample plays untouched, every sample of it, so the song still ends where it did before — nothing in the original recording is replaced."
+    },
+    {
+      "id": "intro-play-export",
+      "title": "Play join at 0:06, then Export selected WAV",
+      "body": "Choose Play join to hear the cut-in at 0:06, the moment where your inserted section hands over to the original recording. When the join sounds right, choose Export selected WAV to download the full 30-second WAV free — no account needed."
+    },
+    {
+      "id": "guide-questions",
+      "title": "Common questions from the walkthrough",
+      "items": [
+        {
+          "title": "Where should I insert music under dialogue?",
+          "body": "Try a gap between spoken lines. Inserting a passage shifts later cues, so check any beats timed to a cut after that point."
+        },
+        {
+          "title": "What if neither take fits the cut?",
+          "body": "Choose Edit extension and move Start to the end of a phrase rather than the middle of a note. Keep the same target total and generate again."
+        },
+        {
+          "title": "Can I make my song longer without looping it?",
+          "body": "Yes. Set Start to 24 seconds and Target total to 36 on a 24-second sample: AI Continuation writes 12 seconds of new instrumental music — inside the free 15-seconds-per-edit allowance — instead of repeating the track. The same steps make song longer for any MP3 or WAV you upload, and both takes stay previewable before you export a WAV."
+        }
+      ]
+    },
+    {
+      "id": "try-it",
+      "title": "Try it on your own track",
+      "body": "Open [the editor](/#tool), choose Original Track Extension, load your recording, set Start where the change goes and Target total to the length you want, then preview the join and export."
+    }
+  ]
+}

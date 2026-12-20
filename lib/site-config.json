@@ -220,6 +220,17 @@
       "navLabel": "Acceptable Use",
       "lastModified": "2026-12-19",
       "canonical": "/acceptable-use/"
+    },
+    {
+      "path": "/guide/",
+      "contentKey": "guide",
+      "role": "guide",
+      "title": "How to extend a track: step-by-step guide | AI Music Extender",
+      "description": "Follow two step-by-step edits with AI Music Extender: keep the original ending or add an intro with Original Track Extension, preview the join, and export the full WAV.",
+      "index": true,
+      "navLabel": "Guide",
+      "lastModified": "2026-12-19",
+      "canonical": "/guide/"
     }
   ],
   "nav": [
@@ -851,6 +862,10 @@
         {
           "label": "Pricing",
           "href": "/pricing/"
+        },
+        {
+          "label": "Guide",
+          "href": "/guide/"
         },
         {
           "label": "Contact Support",
