@@ -2,13 +2,24 @@
   "title": "AI Music Extender: Free Music Extension Online",
   "description": "Use AI Music Extender to fit a track to your target duration. Preview two edits without signing up and export your chosen full track for free.",
   "h1": "AI Music Extender",
-  "heroText": "Extend a track to fit your cut for free. Start with an audio upload from your device and listen to two versions before choosing one. No account needed.",
-  "ctas": [],
+  "heroText": "Extend a track to fit your cut for free. Start with an audio upload from your device and listen to two versions before choosing one. No account needed. Hint: in Original Track Extension mode AI Music Extender runs on your device's Web Audio — it inserts your material at the beginning, keeps the rest of the song untouched, and exports the full WAV free.",
+  "ctas": [
+    { "label": "Extend my track free", "href": "#editor", "primary": true }
+  ],
   "sections": [
     {
       "id": "workflow",
       "title": "Choose what changes",
       "body": "Choose an MP3 or WAV and play the original. Set Start to the second where the music should change. Target total is the length of the finished track, including the part you keep.",
+      "table": {
+        "caption": "What each mode changes",
+        "columns": ["", "AI Continuation", "Original Track Extension"],
+        "rows": [
+          { "cells": ["What plays new", "Up to 15 seconds of instrumental music the editor writes from Start", "Your own material, placed where Start points"] },
+          { "cells": ["What stays", "Everything before Start", "The rest of the song, unchanged"] },
+          { "cells": ["Best for", "A longer ending or a bridge", "An intro or outro you record yourself"] }
+        ]
+      },
       "items": [
         {
           "title": "AI Continuation",
@@ -55,9 +66,44 @@
       ]
     },
     {
-      "id": "extend",
+      "id": "intro-mode",
+      "title": "Original Track Extension: add an intro to a song",
+      "body": "Switch to Original Track Extension when you want to add an intro to a song without re-cutting anything. AI Music Extender places your material where Start points and keeps every remaining second of the recording exactly as it plays today."
+    },
+    {
+      "id": "sample-plan",
+      "title": "Sample audio, 24 seconds: Start = 0, Target total = 30",
+      "body": "The built-in sample loads 24 seconds of audio. With Start at 0 and Target total at 30, the editor plans a 30-second result: six seconds of your material in front, then the whole sample."
+    },
+    {
+      "id": "join-layout",
+      "title": "Insert 6 seconds of material; the original stays intact from 0:06",
+      "body": "Record a six-second tag, lift a swell from another session, or reuse an excerpt of the sample. Original Track Extension lays it in before the music: 0:00–0:06 is your new material, and from 0:06 the original plays in full, sample for sample."
+    },
+    {
+      "id": "play-join",
+      "title": "Play join: the first six seconds are the new material",
+      "body": "Press Play join to audition the hand-off at the six-second mark. Compare the takes, nudge the material’s length if the seam bumps, and play the join again — while you compare, the original audio is never re-rendered."
+    },
+    {
+      "id": "free-check",
+      "title": "Free allowance check: 6 seconds added, under the 15-second limit",
+      "body": "One edit may add up to 15 seconds of new audio for free. This plan inserts 6 seconds, so it stays well inside the allowance: the preview and the full 30-second WAV export cost nothing, and AI Music Extender never asks for an account at this step."
+    },
+    {
+      "id": "export-align",
+      "title": "Export selected WAV, then align it in your editor",
+      "body": "Export selected WAV writes the whole result — your intro plus the untouched original — as one 44.1 kHz file. Drop it on your timeline and align its first sample with your first frame; to extend an audio track this way is a single placement, not a re-sync job."
+    },
+    {
+      "id": "intro-source",
+      "title": "Where intro material comes from: your own recording or a sample excerpt",
+      "body": "A music intro extender works with the audio you give it. Record straight into the editor, upload a stem from another session, or excerpt the built-in sample again — keep tempo and key close to the song you are extending and the join stays invisible."
+    },
+    {
+      "id": "next",
       "title": "Extend your track",
-      "body": "[Extend my track](#tool)"
+      "body": "Load a file or start from the sample above, and export the full WAV free."
     }
   ],
   "faq": [
