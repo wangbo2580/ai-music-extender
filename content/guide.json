@@ -6,38 +6,43 @@
   "ctas": [],
   "sections": [
     {
+      "id": "short-answer",
+      "title": "How to extend a track: the short answer",
+      "body": "Load an MP3 or WAV, choose one of the two modes, and export the extended WAV free — no account. [AI Continuation](/#tool) writes new music that plays after everything up to Start; Original Track Extension inserts your own material at Start and keeps the rest of the song. Preview the join at the handover second, compare the two takes, and download the full WAV."
+    },
+    {
+      "id": "load-sample",
+      "title": "Load the 24-second sample (CC BY 4.0)",
+      "body": "Both walkthroughs use the built-in sample: a 24-second excerpt of \"Carefree\" by Kevin MacLeod ([source](https://incompetech.com/music/royalty-free/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). In the [editor](/#tool), choose Use sample audio, then press play once so you know where the excerpt ends."
+    },
+    {
+      "id": "walkthrough-ai-continuation",
+      "title": "Walkthrough 1: let the AI continue the song (24 → 30 seconds)",
+      "body": "Choose AI Continuation as the mode. Set Start to 24 — the end of the sample — and Target total to 30. The AI writes 6 new seconds of instrumental music, which stays inside the free 15-seconds-per-edit allowance. Choose Generate two edits and wait for both takes to appear."
+    },
+    {
+      "id": "what-plays-where",
+      "title": "What plays where: your 24 seconds, then 6 new ones",
+      "body": "On the finished 30-second timeline, the original plays untouched from 0:00 to 0:24. From 0:24 to 0:30 the new instrumental continuation plays. Nothing in your recording is replaced — the song simply continues past its old ending, and every sample of the original is still there."
+    },
+    {
+      "id": "walkthrough-intro",
+      "title": "Walkthrough 2: add your own recording as an intro",
+      "body": "Choose Original Track Extension instead. Leave Start at 0 and set Target total to 30. Load or record about 6 seconds of your own material; the editor places it in front of the song. Your material fills 0:00–0:06, and the original plays in full from 0:06 to 0:30, ending where it always did."
+    },
+    {
       "id": "keep-original-ending",
-      "title": "Keep the original ending",
-      "body": "To extend an audio track without replacing its ending, use the same 24-second sample and choose Original Track Extension. Keep the same 30-second target, move Start to 12 and regenerate. Six seconds from your recording fill 0:12–0:18. The original last 12 seconds resume at 0:18 and finish at 0:30. Use Play join to preview the transition, then choose Export selected WAV for the full track."
+      "title": "Keep the original ending: start at 0:12 instead",
+      "body": "To keep the original ending, move Start to 12 and keep the same 30-second target. The inserted 6-second fill plays at 0:12–0:18, then the original's last 12 seconds resume at 0:18 and finish at 0:30, so the song still ends on its own final note."
     },
     {
-      "id": "intro-at-zero",
-      "title": "Give the track an intro without touching the rest",
-      "body": "The simple way to add an intro to audio is to insert it at start: choose Original Track Extension, and the editor places your own recording in front of the song while the whole original track keeps playing after it, ending where it always did. You can insert audio at start or at any other second you choose, audition the join, then export the full WAV free."
-    },
-    {
-      "id": "intro-load-sample",
-      "title": "Load the sample and choose Original Track Extension",
-      "body": "Start from the built-in sample (the same \"Carefree\" excerpt the editor loads), then choose Original Track Extension as the mode, so the edit comes from your own material instead of a new AI passage."
-    },
-    {
-      "id": "intro-set-values",
-      "title": "Set Start to 0 and Target total to 30",
-      "body": "Leave Start at 0 — that is where the inserted section goes — and set Target total to 30. The editor plans a 30-second result: the first 6 seconds carry your material, and the original 24 seconds follow it in full."
-    },
-    {
-      "id": "intro-timeline",
-      "title": "What plays where: 0:00–0:06 inserted, 0:06–0:30 original",
-      "body": "On the finished timeline your inserted section fills 0:00–0:06. From 0:06 to 0:30 the original sample plays untouched, every sample of it, so the song still ends where it did before — nothing in the original recording is replaced."
-    },
-    {
-      "id": "intro-play-export",
-      "title": "Play join at 0:06, then Export selected WAV",
-      "body": "Choose Play join to hear the cut-in at 0:06, the moment where your inserted section hands over to the original recording. When the join sounds right, choose Export selected WAV to download the full 30-second WAV free — no account needed."
+      "id": "preview-export",
+      "title": "Preview the join, then export the WAV free",
+      "body": "Choose Play join to audition the handover at the second where your material meets the song — 0:06 for the intro, 0:12's fill at 0:18, or 0:24 for the continuation. Compare Take A and Take B, then choose Export selected WAV. The full 30-second WAV downloads free, and no account is needed at any step."
     },
     {
       "id": "guide-questions",
-      "title": "Common questions from the walkthrough",
+      "title": "Questions: length limits, formats, no account needed",
       "items": [
         {
           "title": "Where should I insert music under dialogue?",

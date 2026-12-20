@@ -68,7 +68,7 @@
     {
       "id": "intro-mode",
       "title": "Original Track Extension: add an intro to a song",
-      "body": "Switch to Original Track Extension when you want to add an intro to a song without re-cutting anything. AI Music Extender places your material where Start points and keeps every remaining second of the recording exactly as it plays today."
+      "body": "Switch to Original Track Extension when you want to add an intro to a song without re-cutting anything. AI Music Extender places your material where Start points and keeps every remaining second of the recording exactly as it plays today. The guide on [how to extend a track](/guide/) numbers every step, from loading the sample to exporting the WAV."
     },
     {
       "id": "sample-plan",
