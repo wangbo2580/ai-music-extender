@@ -40,34 +40,9 @@
       ]
     },
     {
-      "id": "keep-original-ending",
-      "title": "Keep the original ending",
-      "body": "To extend an audio track without replacing its ending, use the same 24-second sample and choose Original Track Extension. Keep the same 30-second target, move Start to 12 and regenerate. Six seconds from your recording fill 0:12–0:18. The original last 12 seconds resume at 0:18 and finish at 0:30. Use Play join to preview the transition, then choose Export selected WAV for the full track."
-    },
-    {
-      "id": "intro-at-zero",
-      "title": "Give the track an intro without touching the rest",
-      "body": "The simple way to add an intro to audio is to insert it at start: choose Original Track Extension, and the editor places your own recording in front of the song while the whole original track keeps playing after it, ending where it always did. You can insert audio at start or at any other second you choose, audition the join, then export the full WAV free."
-    },
-    {
-      "id": "intro-load-sample",
-      "title": "Load the sample and choose Original Track Extension",
-      "body": "Select Use sample audio to load the 24-second excerpt of [\"Carefree\" by Kevin MacLeod](https://incompetech.com/music/royalty-free/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Then choose Original Track Extension as the mode, so the edit comes from your own material instead of a new AI passage."
-    },
-    {
-      "id": "intro-set-values",
-      "title": "Set Start to 0 and Target total to 30",
-      "body": "Leave Start at 0 — that is where the inserted section goes — and set Target total to 30. The editor plans a 30-second result: the first 6 seconds carry your material, and the original 24 seconds follow it in full."
-    },
-    {
-      "id": "intro-timeline",
-      "title": "What plays where: 0:00–0:06 inserted, 0:06–0:30 original",
-      "body": "On the finished timeline your inserted section fills 0:00–0:06. From 0:06 to 0:30 the original sample plays untouched, every sample of it, so the song still ends where it did before — nothing in the original recording is replaced."
-    },
-    {
-      "id": "intro-play-export",
-      "title": "Play join at 0:06, then Export selected WAV",
-      "body": "Choose Play join to hear the cut-in at 0:06, the moment where your inserted section hands over to the original recording. When the join sounds right, choose Export selected WAV to download the full 30-second WAV free — no account needed."
+      "id": "keep-the-ending-or-intro",
+      "title": "Keep the original ending or add an intro",
+      "body": "When the new section should come from your own recording instead of a new AI passage, choose Original Track Extension: it holds the original ending on a longer timeline, or places your own recording in front of the song. The [step-by-step guide](/guide/) walks both edits, from loading the sample and setting Start and Target total to previewing the join and exporting the full WAV."
     },
     {
       "id": "formats-and-limits",
@@ -100,24 +75,12 @@
       "question": "Is there an AI song extender that works without signing up?"
     },
     {
-      "answer": "Try a gap between spoken lines. Inserting a passage shifts later cues, so check any beats timed to a cut after that point.",
-      "question": "Where should I insert music under dialogue?"
-    },
-    {
       "answer": "AI Continuation can write up to 15 seconds of new instrumental music per edit. That counts from Start, not from the original ending.",
       "question": "How much new music can I add for free?"
     },
     {
-      "answer": "Choose Edit extension and move Start to the end of a phrase rather than the middle of a note. Keep the same target total and generate again.",
-      "question": "What if neither take fits the cut?"
-    },
-    {
       "answer": "Yes. This tool runs entirely in your browser, so you can extend audio online and export a full WAV with no install and no account. The 24-second-to-30-second example above shows the exact steps.",
       "question": "Can I extend audio online without installing software?"
-    },
-    {
-      "question": "Can I make my song longer without looping it?",
-      "answer": "Yes. Set Start to 24 seconds and Target total to 36 on a 24-second sample: AI Continuation writes 12 seconds of new instrumental music — inside the free 15-seconds-per-edit allowance — instead of repeating the track. The same steps make song longer for any MP3 or WAV you upload, and both takes stay previewable before you export a WAV."
     },
     {
       "answer": "One AI Continuation edit adds at most 15 seconds of new instrumental music, and the free preview-and-export flow stays free. The sample audio on this page lets you check the numbers yourself: 24 seconds to 30 adds 6 new seconds, 24 to 36 adds 12, and anything past 15 new seconds per edit would need another edit from the new ending. To extend music online further, run a second AI Continuation with Start at the new end, or use Original Track Extension to add your own material.",
