@@ -78,6 +78,9 @@ export type PageContent = {
   hero?: PageImage;
   gallery?: PageImage[];
   videos?: PageVideo[];
+  // A page's own closing step: the site's job or next real route, so the
+  // page never ends on a form or an inbox ask.
+  next?: { title: string; body: string; ctaLabel: string; ctaHref: string };
 };
 
 const YOUTUBE_ID = /^[\w-]{11}$/;

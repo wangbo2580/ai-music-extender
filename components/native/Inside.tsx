@@ -16,7 +16,9 @@ function Inside({config,route,content,kind}:NativeRouteProps & {kind:string}){
  {s.steps&&<Points items={s.steps.map(x=>({...x,text:x.body}))} ordered/>}
  {s.table&&<div className="ss-scroll" role="region" aria-label={s.title} tabIndex={0}><table><caption>{s.table.caption}</caption><thead><tr>{s.table.columns.map(c=><th key={c} scope="col">{c}</th>)}</tr></thead><tbody>{s.table.rows.map(r=><tr key={r.cells[0]}>{r.cells.map((c,i)=>i?<td key={i}>{c}</td>:<th key={i} scope="row">{c}</th>)}</tr>)}</tbody></table></div>}
  {s.id==='faq'&&<Faq items={content.faq||[]}/>}</section>)}
- </article></main><SiteFooter config={config}/></>
+ </article>
+ {kind==='contact'&&content.next&&<section className="nextStep" id="next-step"><h2>{content.next.title}</h2><p>{content.next.body}</p><a className="ss-primary" href={content.next.ctaHref}>{content.next.ctaLabel}</a></section>}
+ </main><SiteFooter config={config}/></>
 }
 export function Pricing(p:NativeRouteProps){return <Inside {...p} kind="offers"/>}
 export function Contact(p:NativeRouteProps){return <Inside {...p} kind="contact"/>}
