@@ -18,7 +18,7 @@ export const sha256 = async (value) => b64(await crypto.subtle.digest("SHA-256",
 export const randomId = (n = 32) => crypto.randomUUID().replaceAll("-", "") + crypto.randomUUID().replaceAll("-", "").slice(0, n - 32);
 
 /** Record a sign-in step in shipsite_events, the same table the funnel's other
- * server-side steps (checkout_open, purchase) are written to. Never blocks the flow. */
+ * server-side steps (checkout_started, purchase) are written to. Never blocks the flow. */
 const logEvent = (env, name, path, props) => env.DB
   .prepare('INSERT INTO shipsite_events(id,name,path,props,occurred_at,sid) VALUES (?,?,?,?,?,?)')
   .bind(randomId(), name, path, JSON.stringify(props || {}), new Date().toISOString(), "")
