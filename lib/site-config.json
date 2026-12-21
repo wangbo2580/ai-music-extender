@@ -313,11 +313,11 @@
           "children": [
             {
               "type": "hero",
-              "variant": "单行片名"
+              "variant": "single-line title"
             },
             {
               "type": "tool",
-              "variant": "选片井原位展开为源轨与樱桃色接片",
+              "variant": "tool slot expanded in place: source track and cherry join strip",
               "capability": "extend"
             }
           ]
@@ -400,7 +400,7 @@
           },
           {
             "type": "actions",
-            "variant": "支持消息表单"
+            "variant": "message form"
           },
           {
             "type": "prose",
@@ -544,11 +544,11 @@
             "children": [
               {
                 "type": "hero",
-                "variant": "单行片名"
+                "variant": "single-line title"
               },
               {
                 "type": "tool",
-                "variant": "选片井原位展开为源轨与樱桃色接片",
+                "variant": "tool slot expanded in place: source track and cherry join strip",
                 "capability": "extend"
               }
             ]
@@ -604,7 +604,7 @@
           "required": true,
           "typical": {
             "kind": "instrumental",
-            "profile": "24–180秒器乐 MP3 或 WAV，1–32 MB"
+            "profile": "24–180 s instrumental MP3 or WAV, 1–32 MB"
           }
         },
         {
@@ -638,7 +638,7 @@
       ],
       "output": {
         "label": "Two edits",
-        "description": "按源节拍和声作曲或择段插入；两个版本的原声与新增段标色，输出总秒数、接缝试听、所选整轨浮点 WAV 和单独新增段"
+        "description": "Composes new music from the source's tempo and harmony or inserts a chosen passage; both takes keep the original audio and colour the added section, with total seconds, a join audition, the selected full floating-point WAV and the added section alone"
       },
       "acceptance": [
         {
@@ -725,7 +725,7 @@
       ],
       "execution": "client",
       "privacy": "in-browser",
-      "privacyNote": "仅设备解码与合成"
+      "privacyNote": "Decoded and synthesised on the device only"
     }
   ],
   "runtimeRequirements": {
@@ -845,10 +845,7 @@
     "billingE2E": false,
     "backendMode": "WORKER_REQUIRED"
   },
-  "fontLinks": [
-    "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&display=swap",
-    "https://fonts.googleapis.com/css2?family=Manrope:wght@400;700&display=swap"
-  ],
+  "fontLinks": [],
   "ogImage": null,
   "brandLogo": "/brand/logo.svg",
   "footerGroups": [

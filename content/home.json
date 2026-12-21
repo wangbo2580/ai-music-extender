@@ -73,7 +73,15 @@
     {
       "id": "sample-plan",
       "title": "Sample audio, 24 seconds: Start = 0, Target total = 30",
-      "body": "The built-in sample loads 24 seconds of audio. With Start at 0 and Target total at 30, the editor plans a 30-second result: six seconds of your material in front, then the whole sample."
+      "body": "The built-in sample loads 24 seconds of audio. With Start at 0 and Target total at 30, the editor plans a 30-second result: six seconds of your material in front, then the whole sample.",
+      "table": {
+        "caption": "The planned result, second by second",
+        "columns": ["Seconds", "What plays"],
+        "rows": [
+          { "cells": ["0:00–0:06", "Your intro: a recorded tag, a swell from another session, or an excerpt of the sample"] },
+          { "cells": ["0:06–0:30", "The original song, sample for sample, ending where it always did"] }
+        ]
+      }
     },
     {
       "id": "join-layout",
@@ -88,7 +96,17 @@
     {
       "id": "free-check",
       "title": "Free allowance check: 6 seconds added, under the 15-second limit",
-      "body": "One edit may add up to 15 seconds of new audio for free. This plan inserts 6 seconds, so it stays well inside the allowance: the preview and the full 30-second WAV export cost nothing, and AI Music Extender never asks for an account at this step."
+      "body": "One edit may add up to 15 seconds of new audio for free. This plan inserts 6 seconds, so it stays well inside the allowance: the preview and the full 30-second WAV export cost nothing, and AI Music Extender never asks for an account at this step.",
+      "table": {
+        "caption": "Free allowance check for this plan",
+        "columns": ["Check", "This plan", "Free allowance"],
+        "rows": [
+          { "cells": ["Added length", "6 s", "Up to 15 s per edit"] },
+          { "cells": ["Preview of both takes", "Free", "Free"] },
+          { "cells": ["Full WAV export", "Free", "Free"] },
+          { "cells": ["Account", "Not needed", "Not needed"] }
+        ]
+      }
     },
     {
       "id": "export-align",

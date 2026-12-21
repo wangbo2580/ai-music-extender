@@ -28,17 +28,17 @@
     {
       "id": "walkthrough-intro",
       "title": "Walkthrough 2: add your own recording as an intro",
-      "body": "Choose Original Track Extension instead. Leave Start at 0 and set Target total to 30. Load or record about 6 seconds of your own material; the editor places it in front of the song. Your material fills 0:00–0:06, and the original plays in full from 0:06 to 0:30, ending where it always did."
+      "body": "Choose Original Track Extension instead. Leave Start at 0 and set Target total to 30. Load or record your own material; the editor places it in front of the song. Your material fills 0:00–0:06, and the original plays in full from 0:06 to 0:30, ending where it always did."
     },
     {
       "id": "keep-original-ending",
       "title": "Keep the original ending: start at 0:12 instead",
-      "body": "To keep the original ending, move Start to 12 and keep the same 30-second target. The inserted 6-second fill plays at 0:12–0:18, then the original's last 12 seconds resume at 0:18 and finish at 0:30, so the song still ends on its own final note."
+      "body": "To keep the original ending, move Start to 12 and keep the same target. The inserted fill plays at 0:12–0:18, then the original's last 12 seconds resume at 0:18 and finish at 0:30, so the song still ends on its own final note."
     },
     {
       "id": "preview-export",
       "title": "Preview the join, then export the WAV free",
-      "body": "Choose Play join to audition the handover at the second where your material meets the song — 0:06 for the intro, 0:12's fill at 0:18, or 0:24 for the continuation. Compare Take A and Take B, then choose Export selected WAV. The full 30-second WAV downloads free, and no account is needed at any step."
+      "body": "Choose Play join to audition the handover at the second where your material meets the song — 0:06 for the intro, 0:12's fill at 0:18, or 0:24 for the continuation. Compare Take A and Take B, then choose Export selected WAV. The full WAV downloads free, and no account is needed at any step."
     },
     {
       "id": "guide-questions",
