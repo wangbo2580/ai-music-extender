@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { siteConfig, findRoute, isPreviewDeployment } from "@/lib/site-config";
 import { loadPageContent } from "@/lib/content-loader";
 import { PageRenderer } from "@/components/PageRenderer";
+import { SignInNotice } from "@/components/SignInNotice";
 
 const homeRoute = findRoute("/") ?? siteConfig.routes[0];
 
@@ -19,5 +20,15 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function HomePage() {
   const content = await loadPageContent(homeRoute.contentKey, homeRoute);
-  return <PageRenderer route={homeRoute} content={content} config={siteConfig} />;
+  // The sign-in cancel/failure banner (components/SignInNotice.tsx): silent
+  // unless the URL carries ?sign_in=<error code> — a successful return never
+  // shows one. A sibling of PageRenderer (which owns <html>), like Analytics
+  // in app/layout.tsx; it renders nothing on the server and portals its
+  // banner to the top of <body> in the browser, so no other flow moves.
+  return (
+    <>
+      <PageRenderer route={homeRoute} content={content} config={siteConfig} />
+      <SignInNotice />
+    </>
+  );
 }
