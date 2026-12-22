@@ -8,6 +8,10 @@ type Props = Record<string, string | number | boolean>;
 
 export function siteTrack(name: string, props: Props = {}): void {
   if (typeof window === "undefined") return;
+  try {
+    window.clarity?.("event", name);
+    window.clarity?.("set", "funnel_step", name);
+  } catch { /* the reported action goes on */ }
   const body = JSON.stringify({ name, path: window.location.pathname, props });
   try {
     if (navigator.sendBeacon?.("/api/_site/events", new Blob([body], { type: "application/json" }))) return;
