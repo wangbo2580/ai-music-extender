@@ -50,10 +50,13 @@ export default function Analytics() {
       };
       load(`https://www.clarity.ms/tag/${clarity}`);
     }
-    if (gtm) {
+    // Keep the supplied production id in static code when site settings/config
+    // provide no gtm value, so measurement never depends on a settings API.
+    const gtmId = gtm || "GTM-N776TWH8";
+    if (gtmId) {
       window.dataLayer = window.dataLayer || [];
       window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
-      load(`https://www.googletagmanager.com/gtm.js?id=${gtm}`);
+      load(`https://www.googletagmanager.com/gtm.js?id=${gtmId}`);
     }
     if (cloudflare) {
       load("https://static.cloudflareinsights.com/beacon.min.js", {
