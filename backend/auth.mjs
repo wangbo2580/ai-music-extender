@@ -95,10 +95,21 @@ export async function authRoute(request, env, ctx, path, url, json) {
   if (path === "/api/auth/google/start") {
     if (!ready) {
       if (request.headers.has("x-requested-with") || !(request.headers.get("Accept") || "").includes("text/html")) return json(409, { error: "google_auth_not_configured" });
-      return Response.redirect(new URL("/?sign_in=google_auth_not_configured", url), 302);
+      // No Google credentials: send the browser back to the page it came from with a
+      // sign_in=<reason> status instead of a bare redirect to /.
+      const target = new URL(safeReturnTo(url.searchParams.get("returnTo")), url);
+      target.searchParams.set("sign_in", "google_auth_not_configured");
+      return Response.redirect(target, 302);
     }
     const redirect = redirectUri(url);
-    if (!redirect) return json(400, { error: "invalid_origin" });
+    if (!redirect) {
+      // Host not allowed for the Google callback: a browser navigation gets the same
+      // back-to-origin treatment with a status; fetch callers keep the JSON answer.
+      if (request.headers.has("x-requested-with") || !(request.headers.get("Accept") || "").includes("text/html")) return json(400, { error: "invalid_origin" });
+      const target = new URL(safeReturnTo(url.searchParams.get("returnTo")), url);
+      target.searchParams.set("sign_in", "invalid_origin");
+      return Response.redirect(target, 302);
+    }
     const verifier = b64(crypto.getRandomValues(new Uint8Array(48)));
     const state = randomId();
     const returnTo = safeReturnTo(url.searchParams.get("returnTo"));
@@ -123,16 +134,29 @@ export async function authRoute(request, env, ctx, path, url, json) {
     const cookieState = (await readCookie(request, "shipsite_oauth")).split(".")[0];
     const sig = (await readCookie(request, "shipsite_oauth")).split(".")[1];
     const home = new URL("/", url);
-    const back = async (code) => new Response(null, { status: 303, headers: { Location: `${home.origin}${code ? `/?sign_in=${code}` : "/"}`, "Set-Cookie": clear, "Cache-Control": "no-store" } });
-    if (!ready || url.searchParams.get("error") || !state || state !== cookieState || !sig || sig !== await hmac(cookieSecret(env), state)) return back("state_mismatch");
-    const row = await env.DB.prepare("SELECT return_to, verifier, created_at FROM shipsite_oauth_states WHERE id = ?").bind(state).first();
+    // The page the visitor started sign-in from is stored with the OAuth state, so a
+    // cancelled or failed sign-in can return there with a ?sign_in=<reason> status
+    // instead of bouncing to / with a status nothing displayed. Google includes the
+    // state parameter even on cancel, so the origin page is known on that path too.
+    const started = state ? await env.DB.prepare("SELECT return_to, verifier, created_at FROM shipsite_oauth_states WHERE id = ?").bind(state).first().catch(() => null) : null;
+    const back = async (code) => {
+      const target = new URL(safeReturnTo(started?.return_to), url);
+      if (code) target.searchParams.set("sign_in", code);
+      await logEvent(env, "sign_in_failed", "/api/auth/google/callback", { reason: code, return_to: target.pathname });
+      return new Response(null, { status: 303, headers: { Location: target.href, "Set-Cookie": clear, "Cache-Control": "no-store" } });
+    };
+    // A cancelled or refused consent comes back as error=<reason>: report it as its
+    // own "cancelled" status rather than a generic state mismatch.
+    const googleError = url.searchParams.get("error");
+    if (googleError) return back(googleError === "access_denied" ? "cancelled" : "provider_error");
+    if (!ready || !state || state !== cookieState || !sig || sig !== await hmac(cookieSecret(env), state)) return back("state_mismatch");
     await env.DB.prepare("DELETE FROM shipsite_oauth_states WHERE id = ? OR created_at < ?").bind(state, new Date(Date.now() - 600000).toISOString()).run();
-    if (!row || new Date(row.created_at).getTime() < Date.now() - 600000) return back("state_expired");
+    if (!started || new Date(started.created_at).getTime() < Date.now() - 600000) return back("state_expired");
     const code = url.searchParams.get("code");
     if (!code) return back("missing_code");
     const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
       method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
-      body: new URLSearchParams({ code, client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, redirect_uri: redirectUri(url), grant_type: "authorization_code", code_verifier: row.verifier }),
+      body: new URLSearchParams({ code, client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, redirect_uri: redirectUri(url), grant_type: "authorization_code", code_verifier: started.verifier }),
     }).catch(() => null);
     const tokens = tokenRes && tokenRes.ok ? await tokenRes.json().catch(() => null) : null;
     if (!tokens?.id_token && !tokens?.access_token) return back("token_exchange_failed");
@@ -158,7 +182,7 @@ export async function authRoute(request, env, ctx, path, url, json) {
     await env.DB.prepare("INSERT INTO shipsite_sessions(id, token_hash, user_sub, user_email, created_at, expires_at) VALUES (?,?,?,?,?,?)")
       .bind(sid, await sha256(token), sub, String(profile.email).toLowerCase(), now, expires).run();
     await logEvent(env, "sign_in_complete", "/api/auth/google/callback", {});
-    const headers = new Headers({ Location: `${home.origin}${row.return_to || "/"}`, "Cache-Control": "no-store" });
+    const headers = new Headers({ Location: `${home.origin}${started.return_to || "/"}`, "Cache-Control": "no-store" });
     headers.append("Set-Cookie", sessionCookie(token, 30 * 86400));
     headers.append("Set-Cookie", `${HINT}=${encodeURIComponent(String(profile.email).toLowerCase())}; Path=/; Secure; SameSite=Lax; Max-Age=${30 * 86400}`);
     headers.append("Set-Cookie", clear);
