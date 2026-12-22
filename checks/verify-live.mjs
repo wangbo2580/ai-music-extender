@@ -5,6 +5,27 @@ import assert from 'node:assert/strict';
 const url=process.env.SHIPSITE_URL, chrome=process.env.SHIPSITE_BROWSER==='chromium';
 const report={controls:[],downloads:[],overflow:[],consoleErrors:[],failedRequests:[],realInput:[]};
 const ok=(name,detail)=>report.controls.push({name,ok:true,detail});
+// Production measurement: analyticsTags.gtm=GTM-N776TWH8 stays in static code
+// (site-config.json analyticsTags.gtm or the Analytics.tsx production fallback)
+// so the loaders never depend on a settings API, and the live home route loads
+// gtm.js?id=GTM-N776TWH8 plus the Clarity tag. Tags are injected only by the
+// production build (NEXT_PUBLIC_BUILD_ENV), so the route assertion is enforced
+// when SHIPSITE_URL is the production host, or force it with SHIPSITE_EXPECT_TAGS=1.
+const GTM_ID='GTM-N776TWH8',PROD_HOST='aimusicextender.tools';
+const expectTags=process.env.SHIPSITE_EXPECT_TAGS==='1'||!!url&&new URL(url).hostname===PROD_HOST;
+const tagRequests=[];
+const tagLoaded=match=>tagRequests.some(u=>u.includes(match));
+function assertStaticTags(){
+ const config=JSON.parse(fs.readFileSync('lib/site-config.json','utf8'));
+ const source=fs.readFileSync('components/Analytics.tsx','utf8');
+ const gtmId=(config.analyticsTags&&config.analyticsTags.gtm)||/['"](GTM-[A-Z0-9]+)['"]/.exec(source)?.[1];
+ assert.equal(gtmId,GTM_ID,'analyticsTags.gtm='+GTM_ID+' must be present in static code (site-config.json analyticsTags.gtm or the Analytics.tsx fallback), got '+(gtmId||'none'));
+ const clarityId=config.analyticsTags&&config.analyticsTags.clarity;
+ assert(clarityId&&source.includes('clarity.ms/tag/'),'static code must load Clarity from analyticsTags.clarity');
+ ok('analyticsTags.gtm static code','gtm='+gtmId+' clarity='+clarityId+' from '+(config.analyticsTags.gtm?'site-config.json':'Analytics.tsx fallback'));
+ return {gtmId,clarityId};
+}
+const {gtmId,clarityId}=assertStaticTags();
 const browser=await (chrome?chromium:webkit).launch();
 async function run(phone){
  const page=await browser.newPage({viewport:phone?{width:390,height:844}:{width:1440,height:900},isMobile:phone,hasTouch:phone,acceptDownloads:true});
@@ -16,6 +37,7 @@ async function run(phone){
  const inflight=new Set();
  page.on('request',r=>{if(new URL(r.url()).pathname==='/api/_site/events')inflight.add(r)});
  for(const event of ['requestfinished','requestfailed'])page.on(event,r=>inflight.delete(r));
+ page.on('request',r=>{const u=r.url();if(/googletagmanager\.com\/gtm\.js\?|clarity\.ms\/tag\//.test(u))tagRequests.push(u)});
  async function settleEvents(){
   await page.waitForTimeout(1500);
   for(let tries=0;inflight.size&&tries<100;tries++)await page.waitForTimeout(100);
@@ -51,7 +73,15 @@ async function run(phone){
   const length=(f.length-44)/f.readUInt32LE(28);assert(Math.abs(length-expected)<.005,`${length} vs ${expected}`);
   report.downloads.push({name:d.suggestedFilename(),type:'RIFF/WAVE',bytes:f.length,ok:true});return f;
  }
- await page.goto(url);await page.waitForLoadState('networkidle');await view('[data-primary-upload],[data-tool-run]');
+ await page.goto(url);await page.waitForLoadState('networkidle');
+ if(expectTags){
+  for(const match of ['googletagmanager.com/gtm.js?id='+gtmId,'clarity.ms/tag/'+clarityId])
+   if(!tagLoaded(match))await page.waitForRequest(r=>r.url().includes(match),{timeout:15000}).catch(()=>{});
+  assert(tagLoaded('googletagmanager.com/gtm.js?id='+gtmId),'home route must load gtm.js?id='+gtmId);
+  assert(tagLoaded('clarity.ms/tag/'+clarityId),'home route must load Clarity tag '+clarityId);
+  ok('home route analytics','loaded gtm.js?id='+gtmId+' and Clarity '+clarityId);
+ }
+ await view('[data-primary-upload],[data-tool-run]');
  const point=l('[data-tool-input=point]'),total=l('[data-tool-input=total]'),mode=l('select[data-tool-input=mode]');
  const start=Date.now(), real=chrome&&!phone;
  let truth;
