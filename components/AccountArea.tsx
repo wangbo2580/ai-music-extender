@@ -15,6 +15,11 @@
 //   - The state is read from GET /api/auth/me on every page load and on pageshow (a page restored by Back), so the page
 //     the Google sign-in returns to shows the account at once, with no manual refresh. /api/auth/me is asked only
 //     while the readable shipsite_session_hint cookie says a session is stored: a signed-out visit logs no 401.
+//   - Signing in is itself visible (2026-12-20 inspection: pressing Sign in on /pricing/ returned to a page that showed
+//     nothing): the press shows an opening notice at once; the page it returns to reads the Worker's ?sign_in=<reason>
+//     status (backend/auth.mjs) and says cancelled / unavailable / failed beside the control; a return with no status
+//     at all is covered by a tab-local stamp of the press, which also reports a return that comes back signed in. The
+//     status leaves the address bar, so a refresh does not replay the notice.
 //
 // The Worker's side (read_plan("owner-accounts.md"), sign-in): GET /api/auth/me answers
 // {"signedIn": true, "user": {"email", "name", "picture"}, "plan": "<tier id>"|"free", "subscription": true|false}
@@ -31,6 +36,14 @@ export type Account =
   | { status: "signed-in"; user: AccountUser; plan: string; subscription: boolean };
 
 const HINT_COOKIE = "shipsite_session_hint";
+
+/** A press of Sign in leaves this tab-local stamp, so the page sign-in returns to can tell a fresh attempt from an
+ * ordinary page load, even when the return carries no status of its own. */
+const ATTEMPT_KEY = "shipsite_sign_in_attempt";
+const ATTEMPT_TTL_MS = 10 * 60_000;
+/** The Worker's ?sign_in= reasons that mean sign-in cannot start, rather than failed midway (backend/auth.mjs). */
+const UNAVAILABLE_REASONS = new Set(["google_auth_not_configured", "invalid_origin"]);
+type SignInNote = { tone: "busy" | "ok" | "info" | "bad"; text: string };
 
 let current: Account = { status: "loading" };
 let pending: Promise<void> | null = null;
@@ -119,11 +132,26 @@ export type AccountAreaLabels = {
   account: string;
   /** The plan line, e.g. (plan) => `Plan: ${plan}`; the plan id is mapped to its name by planName. */
   plan: (planName: string) => string;
+  /** Shown the moment Sign in is pressed, while the browser is on its way to Google (the redirect prompt). */
+  opening: string;
+  /** Returned with ?sign_in=cancelled: the visitor stopped sign-in and is still signed out. */
+  cancelled: string;
+  /** Returned with any other ?sign_in=<reason>, or back with no status at all: sign-in did not complete. */
+  failed: string;
+  /** Returned with ?sign_in=google_auth_not_configured or ?sign_in=invalid_origin: sign-in cannot start. */
+  unavailable: string;
+  /** The page sign-in returns to, signed in. */
+  signedIn: string;
 };
 
 const ENGLISH: AccountAreaLabels = {
   signIn: "Sign in", comingSoon: "Sign-in coming soon", signOut: "Sign out", manage: "Manage subscription", upgrade: "Upgrade",
   account: "Account", plan: (name) => `Plan: ${name}`,
+  opening: "Opening Google sign-in… You will come back to this page.",
+  cancelled: "Sign-in was cancelled, so you are still signed out. You can try again.",
+  failed: "Sign-in did not complete. Please try again.",
+  unavailable: "Sign-in is not available right now.",
+  signedIn: "You are signed in.",
 };
 
 export type AccountAreaProps = {
@@ -147,6 +175,9 @@ const look: Record<string, CSSProperties> = {
   name: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
   menu: { position: "absolute", insetInlineEnd: 0, top: "calc(100% + 8px)", zIndex: 50, display: "grid", gap: "2px", minWidth: "220px", padding: "8px", background: "var(--surface, Canvas)", color: "var(--text, CanvasText)", border: "1px solid var(--line, rgba(127, 127, 127, 0.35))", borderRadius: "var(--radius, 12px)", boxShadow: "0 12px 32px rgba(0, 0, 0, 0.16)" },
   meta: { margin: 0, padding: "6px 10px", fontSize: "0.875rem", color: "var(--text-muted, inherit)", overflowWrap: "anywhere" },
+  /** The sign-in notice: floating below the control in the header row (the account menu's spot), in flow in the phone menu. */
+  statusFloat: { position: "absolute", insetInlineEnd: 0, top: "calc(100% + 8px)", zIndex: 60, maxWidth: "300px", margin: 0, padding: "10px 12px", background: "var(--surface, Canvas)", color: "var(--text, CanvasText)", border: "1px solid var(--line, rgba(127, 127, 127, 0.35))", borderRadius: "var(--radius-control, 10px)", boxShadow: "0 12px 32px rgba(0, 0, 0, 0.16)", font: "inherit", fontSize: "0.875rem", lineHeight: 1.45, textAlign: "start", overflowWrap: "anywhere" },
+  statusInline: { margin: 0, padding: "10px 12px", background: "var(--surface-alt, transparent)", color: "var(--text, inherit)", border: "1px solid var(--line, rgba(127, 127, 127, 0.35))", borderRadius: "var(--radius-control, 10px)", font: "inherit", fontSize: "0.875rem", lineHeight: 1.45, textAlign: "start", overflowWrap: "anywhere" },
   item: { display: "block", width: "100%", padding: "10px", border: "none", borderRadius: "var(--radius-control, 8px)", background: "transparent", color: "var(--text, inherit)", font: "inherit", textAlign: "start", textDecoration: "none", cursor: "pointer" },
 };
 
@@ -176,9 +207,69 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
   const words = { ...ENGLISH, ...labels };
   const [open, setOpen] = useState(false);
   const [here, setHere] = useState("/");
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<SignInNote | null>(null);
   const menuId = useId();
   const root = useRef<HTMLDivElement | null>(null);
-  useEffect(() => { setHere(`${window.location.pathname}${window.location.search}`); }, []);
+  useEffect(() => {
+    // A return from Google carries the Worker's status in ?sign_in=<reason> (backend/auth.mjs): say what happened
+    // where the visitor can see it, and take the status out of the address bar so a refresh does not replay it.
+    const status = new URLSearchParams(window.location.search).get("sign_in");
+    let search = window.location.search;
+    if (status) {
+      try { sessionStorage.removeItem(ATTEMPT_KEY); } catch { /* no session storage */ }
+      const params = new URLSearchParams(search);
+      params.delete("sign_in");
+      const query = params.toString();
+      search = query ? `?${query}` : "";
+      try { window.history.replaceState(null, "", `${window.location.pathname}${search}${window.location.hash}`); } catch { /* keep the status in the address bar */ }
+      setNote(status === "cancelled"
+        ? { tone: "info", text: words.cancelled }
+        : UNAVAILABLE_REASONS.has(status) ? { tone: "info", text: words.unavailable } : { tone: "bad", text: words.failed });
+    }
+    setHere(`${window.location.pathname}${search}`);
+  }, [words.cancelled, words.unavailable, words.failed]);
+  useEffect(() => {
+    // No status in the address (an older Worker answering without one, or a stopped navigation): the stamp a press
+    // left in this tab still says an attempt was made, and how it ended — signed in, or not.
+    if (account.status === "loading") return;
+    let stamp = 0;
+    try {
+      const raw = sessionStorage.getItem(ATTEMPT_KEY);
+      if (raw) stamp = Number(raw);
+      if (stamp) sessionStorage.removeItem(ATTEMPT_KEY);
+    } catch { stamp = 0; }
+    if (!stamp || Math.abs(Date.now() - stamp) > ATTEMPT_TTL_MS) return;
+    setNote(account.status === "signed-in" ? { tone: "ok", text: words.signedIn } : { tone: "bad", text: words.failed });
+  }, [account.status, words.signedIn, words.failed]);
+  useEffect(() => {
+    // Back into this page from Google (a page restored from the back/forward cache never received a status): the
+    // account refresh decides how the open attempt ended — signed in, or not — and a press still waiting gets its answer.
+    const restored = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      setBusy(false);
+      let stamp = 0;
+      try {
+        const raw = sessionStorage.getItem(ATTEMPT_KEY);
+        if (raw) stamp = Number(raw);
+        if (stamp) sessionStorage.removeItem(ATTEMPT_KEY);
+      } catch { stamp = 0; }
+      const attempted = Boolean(stamp) && Math.abs(Date.now() - stamp) <= ATTEMPT_TTL_MS;
+      void refreshAccount().then(() => {
+        setNote((was) => accountNow().status === "signed-in"
+          ? attempted ? { tone: "ok", text: words.signedIn } : was?.tone === "busy" ? null : was
+          : attempted || was?.tone === "busy" ? { tone: "bad", text: words.failed } : was);
+      });
+    };
+    window.addEventListener("pageshow", restored);
+    return () => window.removeEventListener("pageshow", restored);
+  }, [words.signedIn, words.failed]);
+  const start = () => {
+    // The control stays usable while the browser opens Google: this notice is the visible answer to the press.
+    setBusy(true);
+    setNote({ tone: "busy", text: words.opening });
+    try { sessionStorage.setItem(ATTEMPT_KEY, String(Date.now())); } catch { /* no session storage */ }
+  };
   useEffect(() => {
     if (!open) return;
     const away = (event: MouseEvent) => { if (!root.current?.contains(event.target as Node)) setOpen(false); };
@@ -188,14 +279,18 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
     return () => { document.removeEventListener("mousedown", away); document.removeEventListener("keydown", escape); };
   }, [open]);
   const leave = useCallback(() => { setOpen(false); void signOut(); }, []);
+  // The visible answer to a press and to a return: opening, signed in, cancelled, unavailable or failed.
+  const base = layout === "list" ? look.statusInline : look.statusFloat;
+  const notice = note ? <p role="status" data-shipsite-sign-in-status={note.tone} style={note.tone === "bad" ? { ...base, color: "var(--bad, #92002c)" } : base}>{note.text}</p> : null;
 
   if (account.status !== "signed-in") {
     const ready = account.status === "signed-out" && account.signInReady;
     return (
       <div ref={root} className={className} data-shipsite-account="signed-out" style={layout === "list" ? look.list : look.area}>
         {ready
-          ? <a href={`/api/auth/google/start?returnTo=${encodeURIComponent(here)}`} data-shipsite-google-login="true" style={look.signIn}>{words.signIn}</a>
+          ? <a href={`/api/auth/google/start?returnTo=${encodeURIComponent(here)}`} data-shipsite-google-login="true" aria-busy={busy || undefined} onClick={start} style={look.signIn}>{words.signIn}</a>
           : <button type="button" disabled data-shipsite-google-login="true" style={{ ...look.signIn, ...look.disabled }}>{account.status === "loading" ? words.signIn : words.comingSoon}</button>}
+        {notice}
       </div>
     );
   }
@@ -216,6 +311,7 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
       <div ref={root} className={className} data-shipsite-account="signed-in" style={look.list}>
         <span style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}><Avatar user={user} /><span style={look.name}>{displayName(user)}</span></span>
         {items}
+        {notice}
       </div>
     );
   }
@@ -226,6 +322,7 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
         <span style={look.name}>{displayName(user)}</span>
       </button>
       {open ? <div id={menuId} style={look.menu}>{items}</div> : null}
+      {notice}
     </div>
   );
 }
