@@ -21,6 +21,11 @@ binding = "CF_VERSION_METADATA"
 [vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-989b7fe3-b9d-ai-music-extend.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
+# Production only: apply the dist/__shipsite/csp.json script-src allowlist
+# (GTM, Clarity, GA4 and the other sanctioned hosts) and the measurement
+# connect hosts. The preview environment defines its own vars and keeps
+# script-src withheld.
+CSP_SCRIPT_SRC = "enforce"
 SHIPSITE_PROJECT_ID = "prj_989b7fe3-b9d"
 WAFFO_STORE_ID = "STO_3np2ZLcR56tLdmZVJzJPxI"
 
@@ -65,6 +70,11 @@ binding = "CF_VERSION_METADATA"
 [env.production.vars]
 NEXT_PUBLIC_SITE_URL = "https://aimusicextender.tools"
 SHIPSITE_ENVIRONMENT = "production"
+# Production only: apply the dist/__shipsite/csp.json script-src allowlist
+# (GTM, Clarity, GA4 and the other sanctioned hosts) and the measurement
+# connect hosts. The preview environment defines its own vars and keeps
+# script-src withheld.
+CSP_SCRIPT_SRC = "enforce"
 SHIPSITE_PROJECT_ID = "prj_989b7fe3-b9d"
 WAFFO_STORE_ID = "STO_3np2ZLcR56tLdmZVJzJPxI"
 [[env.preview.d1_databases]]
